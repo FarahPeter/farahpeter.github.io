@@ -17,14 +17,14 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://peterfarah.com/blog.html">
   <meta property="og:title" content="Peter Farah | Research &amp; Technical Blog">
-  <meta property="og:description" content="Deep dives into AQM classification, home server architecture, and network automation.">
+  <meta property="og:description" content="Write-ups on AQM classification, home server architecture, and network automation.">
   <meta property="og:image" content="https://peterfarah.com/Files/images/og/og-blog.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Research and technical blog by Peter Farah — fingerprinting the queue">
+  <meta property="og:image:alt" content="Research and technical blog by Peter Farah: fingerprinting the queue">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Peter Farah | Research &amp; Technical Blog">
-  <meta name="twitter:description" content="Deep dives into AQM classification, home server architecture, and network automation.">
+  <meta name="twitter:description" content="Write-ups on AQM classification, home server architecture, and network automation.">
   <meta name="twitter:image" content="https://peterfarah.com/Files/images/og/og-blog.jpg">
   <link rel="icon" href="Files/images/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2307112e'/><circle cx='16' cy='16' r='8' fill='none' stroke='%234d8dff' stroke-width='2.5'/><circle cx='16' cy='16' r='2.6' fill='%2322d3ee'/></svg>">
@@ -39,7 +39,7 @@
     "@type": "Blog",
     "@id": "https://peterfarah.com/blog.html#blog",
     "url": "https://peterfarah.com/blog.html",
-    "name": "Peter Farah — Research & Technical Blog",
+    "name": "Peter Farah | Research & Technical Blog",
     "author": { "@id": "https://peterfarah.com/#person" },
     "blogPost": [
       {
@@ -195,7 +195,7 @@
   <div class="blog-page-header">
     <span class="kicker">Research Log</span>
     <h1>Research &amp; <span class="grad">Technical Blog</span></h1>
-    <p class="page-subtitle">Deep dives into network analysis and automation</p>
+    <p class="page-subtitle">Write-ups on network analysis and automation</p>
   </div>
 
   <!-- ========================================
@@ -234,21 +234,21 @@
 
         <h3>Workflow</h3>
         <ol>
-          <li><strong>Connection Establishment</strong> — The master client connects to the master server over TCP.</li>
-          <li><strong>Bottleneck Measurement (1)</strong> — The server runs the bitrate measurement server binary. The client runs the corresponding measurement client binary and extracts the bottleneck bitrate.</li>
-          <li><strong>Bottleneck Type Verification (2)</strong> — The server runs the bottleneck type checker binary. The client runs the type checker client binary at the measured bitrate + 2 Mbit/s. If throughput increases significantly, the bottleneck may be CPU or another factor; otherwise it is confirmed as interface speed.</li>
-          <li><strong>Queue Size Measurement (3)</strong> — The server runs the queue measurement server binary. The client extracts the queue length in packets.</li>
-          <li><strong>Queue Consistency Check</strong> — The client estimates queuing delay based on bitrate, packet size, and measured queue length. If the estimated sojourn time is very small, a warning is raised but the experiment continues.</li>
-          <li><strong>Simulation-Based Test Time Estimation (4)</strong> — The client runs a CoDel simulation using measured parameters. The simulation suggests an experiment duration; if invalid, 30 seconds is used as default. Final test time = simulation time + 1 second.</li>
-          <li><strong>AQM/FQ Measurement (5)</strong> — The server starts the AQM/FQ measurement binary. The client launches the classification measurement tool, tuned with adjusted bitrate, packet size, and estimated test time. RTT traces are collected.</li>
-          <li><strong>File Transfer</strong> — The client sends all generated CSV files to the server.</li>
-          <li><strong>Classification (6)</strong> — The server runs the Python classifier with the correct template family. The classification result is sent back to the client and logged.</li>
-          <li><strong>Completion</strong> — Both sides close the connection.</li>
+          <li><strong>Connection Establishment:</strong> The master client connects to the master server over TCP.</li>
+          <li><strong>Bottleneck Measurement (1):</strong> The server runs the bitrate measurement server binary. The client runs the corresponding measurement client binary and extracts the bottleneck bitrate.</li>
+          <li><strong>Bottleneck Type Verification (2):</strong> The server runs the bottleneck type checker binary. The client runs the type checker client binary at the measured bitrate + 2 Mbit/s. If throughput increases significantly, the bottleneck may be CPU or another factor; otherwise it is confirmed as interface speed.</li>
+          <li><strong>Queue Size Measurement (3):</strong> The server runs the queue measurement server binary. The client extracts the queue length in packets.</li>
+          <li><strong>Queue Consistency Check:</strong> The client estimates queuing delay based on bitrate, packet size, and measured queue length. If the estimated sojourn time is very small, a warning is raised but the experiment continues.</li>
+          <li><strong>Simulation-Based Test Time Estimation (4):</strong> The client runs a CoDel simulation using measured parameters. The simulation suggests an experiment duration; if invalid, 30 seconds is used as default. Final test time = simulation time + 1 second.</li>
+          <li><strong>AQM/FQ Measurement (5):</strong> The server starts the AQM/FQ measurement binary. The client launches the classification measurement tool, tuned with adjusted bitrate, packet size, and estimated test time. RTT traces are collected.</li>
+          <li><strong>File Transfer:</strong> The client sends all generated CSV files to the server.</li>
+          <li><strong>Classification (6):</strong> The server runs the Python classifier with the correct template family. The classification result is sent back to the client and logged.</li>
+          <li><strong>Completion:</strong> Both sides close the connection.</li>
         </ol>
 
         <div class="fig">
           <img src="Files/images/Blog/AQMResearche/ALL_deployed_V4.drawio.jpg" srcset="Files/images/Blog/AQMResearche/ALL_deployed_V4-1600.webp 1600w" sizes="(max-width: 900px) calc(100vw - 80px), 836px" width="2349" height="2248" loading="lazy" decoding="async" alt="Architecture diagram: the master client and server coordinate bottleneck measurement, queue-size measurement, a CoDel simulation, RTT capture, CSV transfer and the DTW classifier over SSH.">
-          <p class="fig-cap">Figure 1 – Overall architecture of the AQM classification and analysis framework.</p>
+          <p class="fig-cap">Figure 1: Overall architecture of the AQM classification and analysis framework.</p>
         </div>
 
         <h3>Detailed Architecture Components</h3>
@@ -335,16 +335,16 @@
         <h3>Conclusion</h3>
         <img src="Files/images/Blog/AQMResearche/realLifeExample.JPG" srcset="Files/images/Blog/AQMResearche/realLifeExample-1600.webp 1600w" sizes="(max-width: 900px) calc(100vw - 80px), 836px" width="1883" height="949" loading="lazy" decoding="async" alt="Terminal output of a live classification run on an operational network, ending with the detected AQM algorithm.">
         <p>
-          This project represents a <strong>state-of-the-art framework</strong> for the identification and analysis of Active Queue Management (AQM) algorithms using only end-to-end network measurements. By integrating <strong>C-based traffic generation</strong>, <strong>precise RTT collection</strong>, <strong>kernel-level AQM configuration</strong>, and <strong>Dynamic Time Warping (DTW)-based classification</strong>, it achieves an unprecedented level of accuracy and automation in recognising queue management behaviour without requiring any access to routers.
+          This project is a framework for identifying and analysing Active Queue Management (AQM) algorithms using only end-to-end network measurements. It combines <strong>C-based traffic generation</strong>, <strong>precise RTT collection</strong>, <strong>kernel-level AQM configuration</strong>, and <strong>Dynamic Time Warping (DTW)-based classification</strong> to recognise queue management behaviour accurately and automatically, without any access to the routers.
         </p>
         <p>
-          The system goes beyond traditional traffic analysis approaches by correlating time-domain RTT dynamics with underlying queue control logic, allowing fine-grained differentiation between AQMs such as CoDel, PIE, RED, Cake, FQ-CoDel, FQ, and FIFO. Its modular and fully automated design makes it adaptable to both controlled research environments and real-world network scenarios.
+          It correlates time-domain RTT dynamics with the underlying queue control logic, which makes fine-grained differentiation possible between AQMs such as CoDel, PIE, RED, Cake, FQ-CoDel, FQ, and FIFO. The design is modular and fully automated, so it works both in a controlled testbed and on real networks.
         </p>
         <p>
-          The resulting framework demonstrates that <strong>passive AQM classification is both feasible and practical</strong> — a significant advancement in network diagnostics and congestion research. It establishes a foundation for future intelligent systems capable of autonomously identifying, simulating, and optimising queue management strategies in next-generation networks.
+          The results show that <strong>passive AQM classification is feasible and practical</strong>. The same approach could serve as a basis for systems that identify, simulate, and tune queue management automatically.
         </p>
         <p>
-          Beyond classification, the system increases visibility into bottleneck behaviour, enabling network operators to identify the active AQM and adapt congestion control algorithms accordingly for tangible performance gains. This capability also has <strong>dual security implications</strong>: while identifying the AQM can be leveraged by attackers as a reconnaissance step to craft targeted strategies, it equally empowers defenders. Knowing the active AQM allows adaptive congestion control mechanisms to respond effectively under attack or in hostile conditions, preserving network stability and throughput.
+          Classification also gives visibility into bottleneck behaviour: network operators can identify the active AQM and tune their congestion control to match. This has <strong>dual security implications</strong>. Attackers could use AQM identification as a reconnaissance step to craft targeted strategies, but defenders gain from it too: knowing the active AQM lets adaptive congestion control respond under attack or in hostile conditions, preserving network stability and throughput.
         </p>
         <p><em>Future extensions</em> include integrating reinforcement learning to predict queue type adaptively and simulating all AQMs to generate on-the-fly perfect templates given network parameters.</p>
 
@@ -375,7 +375,7 @@
 
         <div class="fig">
           <img src="Files/images/Blog/HomeServer/FullArchitecture-1467.jpg" srcset="Files/images/Blog/HomeServer/FullArchitecture-900.webp 900w, Files/images/Blog/HomeServer/FullArchitecture-1467.webp 1467w" sizes="(max-width: 900px) calc(100vw - 80px), 836px" width="1467" height="1507" loading="lazy" decoding="async" alt="Hand-drawn architecture sketch: Python YouTube and FTP services on the server, a Cloudflare secure tunnel replacing NAT port forwarding, SSH portal and request-access pages, and a Grafana usage monitor.">
-          <p class="fig-cap">Figure 1 – How the pieces connect: services, tunnel, access pages and monitoring.</p>
+          <p class="fig-cap">Figure 1: How the pieces connect: services, tunnel, access pages and monitoring.</p>
         </div>
 
         <h3>Infrastructure Architecture</h3>
@@ -387,7 +387,7 @@
         </ul>
 
         <h3>Fully Automated YouTube Content Pipeline</h3>
-        <p>I developed a complete end-to-end automated YouTube publishing system that generates content, converts it to media, assembles the final video, and uploads it — without manual intervention.</p>
+        <p>I developed a complete end-to-end automated YouTube publishing system that generates content, converts it to media, assembles the final video, and uploads it without manual intervention.</p>
 
         <h4>1. Content Generation Layer</h4>
         <ul>
@@ -412,7 +412,7 @@
           <li>Upload status monitoring and structured success/failure logging.</li>
         </ul>
 
-        <p>The entire pipeline is orchestrated through Python, with robust exception handling, retry mechanisms, and logging to ensure resilience against API limits or transient failures.</p>
+        <p>The entire pipeline is orchestrated through Python, with exception handling, retry mechanisms, and logging to handle API limits and transient failures.</p>
 
         <h3>Custom Media Ingestion Service (Python FTP Server)</h3>
         <p>To support content workflows, I implemented a lightweight Python-based FTP server that enables secure transfer of media files from my mobile device directly to the server.</p>
@@ -476,8 +476,6 @@
           <li>Production-style service orchestration in a self-hosted environment</li>
         </ul>
 
-        <p>This project demonstrates practical DevOps engineering, API integration, automation pipelines, secure infrastructure exposure, and full observability — all operating continuously in a real-world self-hosted production environment.</p>
-
         </div>
       </div>
     </div>
@@ -505,27 +503,27 @@
 
         <h3>Storage Configuration &amp; File System</h3>
         <p>
-          The drives are configured using <strong>Synology Hybrid RAID (SHR1)</strong>, which offers superior flexibility, expansion capabilities, and storage optimisation compared to traditional RAID 5 arrays. To guarantee data integrity and protect against bit rot, the volumes leverage the <strong>Btrfs file system</strong>, enabling proactive data scrubbing and advanced snapshot capabilities.
+          The drives are configured using <strong>Synology Hybrid RAID (SHR1)</strong>, which is more flexible and easier to expand than traditional RAID 5. To protect against bit rot, the volumes use the <strong>Btrfs file system</strong>, which adds data scrubbing and snapshots.
         </p>
 
         <h3>Snapshot Retention &amp; Storage Efficiency</h3>
         <p>
-          A core advantage of this Btrfs setup is the implementation of robust snapshot retention policies. The system takes automated daily snapshots that are retained for 90 days, alongside monthly snapshots kept for a full year. Because the NAS is primarily used for mobile photo backups, file edits and deletions are highly infrequent. As a result, these extensive point-in-time snapshots consume very little additional storage space, while still providing an immediate rollback mechanism against accidental deletion or ransomware attacks.
+          Btrfs snapshots run on a retention schedule: daily snapshots are kept for 90 days and monthly snapshots for a full year. Because the NAS is mostly used for mobile photo backups, files are rarely edited or deleted, so the snapshots take up very little extra space while still allowing an immediate rollback after accidental deletion or a ransomware attack.
         </p>
 
         <h3>Automated Workflows &amp; Cold Storage</h3>
         <p>
-          The NAS acts as a centralised, self-hosted hub for multiple critical backup streams. Utilizing <strong>Synology Photos</strong>, automated workflows sync mobile media seamlessly over the network, keeping it entirely within a Zero Trust environment. Additionally, the NAS continuously backs up critical files from the primary PC. For ultimate disaster recovery, any data living exclusively on the NAS is manually backed up to an offline cold storage drive every few months, ensuring an air-gapped fallback is always available.
+          The NAS is the central, self-hosted hub for several backup streams. <strong>Synology Photos</strong> syncs mobile media over the network, entirely within a Zero Trust environment, and the NAS also continuously backs up important files from the main PC. For disaster recovery, any data that lives only on the NAS is copied by hand to an offline cold-storage drive every few months, so there is always an air-gapped fallback.
         </p>
 
         <h3>Network Integration &amp; Transfer Speeds</h3>
         <p>
-          To eliminate local network bottlenecks during large file transfers and media syncing, a dedicated <strong>5GHz-capable OpenWrt router</strong> was integrated into the local architecture. This ensures high-speed, low-latency wireless data transfer across the local Wi-Fi, allowing the NAS to operate at peak efficiency without being constrained by standard ISP equipment limitations.
+          To avoid local network bottlenecks during large file transfers and media syncing, a dedicated <strong>5GHz-capable OpenWrt router</strong> was added to the local network. It provides fast, low-latency Wi-Fi, so the NAS isn't held back by the ISP's standard equipment.
         </p>
 
         <h3>Containerized Applications &amp; Observability</h3>
         <p>
-          Beyond simple storage, the NAS serves as a robust application host running Docker containers. The observability stack includes <strong>Prometheus</strong> and <strong>Grafana</strong> (operating on host networking) alongside an <strong>SNMP exporter</strong> to monitor system health, storage metrics, and network performance. Additionally, the NAS hosts a custom-built Python application (<strong>Treasury Vault</strong>) for financial tracking and bookkeeping.
+          The NAS also hosts applications in Docker containers. The observability stack includes <strong>Prometheus</strong> and <strong>Grafana</strong> (operating on host networking) alongside an <strong>SNMP exporter</strong> to monitor system health, storage metrics, and network performance. Additionally, the NAS hosts a custom-built Python application (<strong>Treasury Vault</strong>) for financial tracking and bookkeeping.
         </p>
         <img src="Files/images/Blog/NAS/containersProject.JPG" width="966" height="190" loading="lazy" decoding="async" alt="Synology Container Manager project list: the observability stack, the Treasury Vault app and the Cloudflare tunnel.">
 

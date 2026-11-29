@@ -373,7 +373,7 @@
 
   <header>
     <h1>AQM Network Visualizer</h1>
-    <h2 class="page-subtitle">Live UDP traffic simulation — switch algorithms and watch the RTT signatures change in real time</h2>
+    <h2 class="page-subtitle">Live UDP traffic simulation. Switch algorithms and watch the RTT signatures change in real time.</h2>
     <h2 class="page-subtitle">This is a very crude simulation just to show the shape</h2>
   </header>
 
@@ -401,13 +401,13 @@
           </div>
           <canvas id="queue-canvas"></canvas>
           <div class="flow-legend">
-            <span class="legend-item"><span class="legend-dot" style="background:#4ade80"></span>Flow 1 — Main Traffic</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#4ade80"></span>Flow 1: Main Traffic</span>
           </div>
         </div>
 
         <div class="viz-card">
           <div class="card-header">
-            <span class="card-label">RTT Trace — Last 60 s</span>
+            <span class="card-label">RTT Trace (last 60 s)</span>
             <span class="card-meta" id="rtt-meta">Avg 20.0 ms</span>
           </div>
           <canvas id="rtt-canvas"></canvas>
@@ -452,7 +452,7 @@
 
           <div class="btn-row">
             <button class="btn" id="btn-pause">⏸ Pause</button>
-            <button class="btn" id="btn-burst" disabled style="cursor: not-allowed; opacity: 0.6;">⚡ Burst: OFF (Locked)</button>
+            <button class="btn" id="btn-burst" disabled style="cursor: not-allowed; opacity: 0.6;">Burst: OFF (Locked)</button>
             <button class="btn" id="btn-reset">↺ Reset</button>
           </div>
         </div>
@@ -1231,9 +1231,7 @@ function renderRTT() {
     const t_end   = Math.max(now, RTT_WINDOW_MS);
     const t_start = t_end - RTT_WINDOW_MS;
 
-    // 🛑 THIS IS THE KEY CHANGE 🛑
-    // We use ALL the samples here instead of slicing the last 800,
-    // which allows the line to span the full 60 seconds!
+    // Use every sample (not just the last 800) so the trace spans the full 60 s window.
     const recent = sim.rtt_samples;
 
     let maxRTT = BASE_RTT_MS + 60;
@@ -1368,43 +1366,43 @@ function renderRTT() {
   // ═══════════════════════════════════════════════════════════
   const AQM_INFO = {
     'FIFO': {
-      title: 'FIFO — Tail-Drop',
+      title: 'FIFO (Tail-Drop)',
       desc: 'The baseline: no active management. Packets queue in arrival order and are dropped when the buffer is full. Under overload, RTT grows linearly as the queue fills.',
       params: [['Queue limit','100 packets'],['Drop policy','Tail-drop'],['AQM','None']],
       obs: 'RTT climbs as the queue fills, then sawtooths when the buffer hits its limit.'
     },
     'RED': {
-      title: 'RED — Random Early Detection',
+      title: 'RED (Random Early Detection)',
       desc: 'Computes an EWMA of queue length. Drops packets probabilistically to signal congestion before the buffer fills. Prevents bufferbloat by acting early.',
       params: [['min_th','20 pkts'],['max_th','80 pkts'],['max_p','10%'],['EWMA weight','0.05']],
       obs: 'RTT stays lower than FIFO because RED prevents full queue fill. Traces are more erratic.'
     },
     'CoDel': {
-      title: 'CoDel — Controlled Delay',
+      title: 'CoDel (Controlled Delay)',
       desc: 'Measures sojourn time per packet. If sojourn exceeds TARGET for longer than INTERVAL, enters a drop state with accelerating drops until delay comes back down.',
       params: [['TARGET','5 ms sojourn'],['INTERVAL','1000 ms'],['Control law','1/√n drops'],['Queue limit','100']],
       obs: 'The signature CoDel sawtooth: RTT rises above TARGET, then CoDel drops packets, queue drains, RTT falls.'
     },
     'PIE': {
-      title: 'PIE — Proportional Integral Enhanced',
+      title: 'PIE (Proportional Integral Enhanced)',
       desc: 'Uses a PI controller to maintain a target queue delay. It computes the delay error to adjust drop probability smoothly.',
       params: [['Target delay','15 ms'],['tupdate','30 ms'],['α (P-gain)','0.002'],['β (I-gain)','0.02']],
-      obs: 'Smoother oscillations than CoDel — RTT converges toward TARGET with gentle ripple.'
+      obs: 'Smoother oscillations than CoDel; RTT converges toward TARGET with a gentle ripple.'
     },
     'FQ': {
-      title: 'FQ — Fair Queuing',
+      title: 'FQ (Fair Queuing)',
       desc: 'Normally handles multiple flows via round-robin. In single flow mode, it operates like a strict tiny buffer with no AQM logic.',
       params: [['Flows','1'],['Queue limit','100 packets'],['Scheduler','Round-robin'],['AQM','None']],
       obs: 'RTT climbs as the queue fills, then sawtooths when the buffer hits its limit.'
     },
     'FQ-CoDel': {
-      title: 'FQ-CoDel — Fair Queuing + CoDel',
+      title: 'FQ-CoDel (Fair Queuing + CoDel)',
       desc: 'Combines FQ\'s fairness with an independent CoDel instance. In single flow mode, it functions like standard CoDel but with a smaller limit.',
       params: [['TARGET','5 ms'],['INTERVAL','1000 ms'],['Scheduler','Deficit RR'],['AQM','CoDel']],
       obs: 'Watch the RTT adhere near TARGET as CoDel drops excess packets seamlessly.'
     },
     'Cake': {
-      title: 'Cake — Common Applications Kept Enhanced',
+      title: 'Cake (Common Applications Kept Enhanced)',
       desc: 'Extends FQ-CoDel with priority tins and traffic shaping. (Currently visualizing in single-flow mode to show baseline COBALT AQM behavior).',
       params: [['Active Tin','1'],['AQM','COBALT (CoDel variant)'],['Shaping','Off in viz']],
       obs: 'Notice the highly smooth, tightly-controlled delay signature indicative of modern AQM.'
@@ -1460,10 +1458,10 @@ function renderRTT() {
   document.getElementById('btn-burst').addEventListener('click', function() {
     sim.toggleBurst();
     if(sim.bursting) {
-      this.textContent = '⚡ Burst: ON';
+      this.textContent = 'Burst: ON';
       this.classList.add('btn-burst-active');
     } else {
-      this.textContent = '⚡ Burst: OFF';
+      this.textContent = 'Burst: OFF';
       this.classList.remove('btn-burst-active');
     }
   });
