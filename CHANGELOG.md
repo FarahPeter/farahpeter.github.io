@@ -8,6 +8,12 @@ deployed state.
 
 ## [Unreleased]
 
+### Changed: copy edits (29 November 2026)
+
+Wording and punctuation pass on the visible text of every page, the page
+titles and link-preview descriptions, and the AQM Network Visualizer. Layout,
+styles and motion are unchanged.
+
 ### Changed — Homepage motion: quiet telemetry, typeset (3 October 2026)
 
 `index.html` borrows the Journey's visual vocabulary at a much lower volume:

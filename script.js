@@ -500,7 +500,7 @@
       { label: 'Certificates & Honors', sub: 'section', icon: ico.hash, href: onIndex ? '#certificates' : 'index.html#certificates' },
       { label: 'Contact', sub: 'section', icon: ico.mail, href: onIndex ? '#contact' : 'index.html#contact' },
       { label: 'Home / Profile', sub: 'page', icon: ico.doc, href: 'index.html' },
-      { label: 'Journey — My Story', sub: 'page', icon: ico.doc, href: 'journey.html' },
+      { label: 'Journey: My Story', sub: 'page', icon: ico.doc, href: 'journey.html' },
       { label: 'Research & Blog', sub: 'page', icon: ico.doc, href: 'blog.html' },
       { label: 'AQM Research Write-up', sub: 'blog', icon: ico.hash, href: 'blog.html#aqm-research' },
       { label: 'Home Server Architecture', sub: 'blog', icon: ico.hash, href: 'blog.html#home-server' },
