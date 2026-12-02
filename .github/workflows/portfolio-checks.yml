@@ -21,7 +21,7 @@ jobs:
       - name: Install test-only dependencies
         run: npm install --prefix "$RUNNER_TEMP/portfolio-checks" --no-audit --no-fund jsdom@26.1.0 postcss@8.5.6
       - name: Check JavaScript syntax
-        run: node --check script.js
+        run: node --check site.js && node --check script.js
       - name: Check portfolio behavior and the full-motion requirement
         env:
           NODE_PATH: ${{ runner.temp }}/portfolio-checks/node_modules

@@ -5,6 +5,9 @@
 > request. Full animations are required; `AGENTS.md` is authoritative, and the
 > regression suite now verifies full motion even when OS reduced motion is set.
 
+> **Design superseded — 3 December 2026:** the pages, palette and drawer this
+> review describes were replaced by the Cedar redesign; see `docs/ARCHITECTURE.md`.
+
 This pass follows the existing September audit. It reviews the current root
 pages, shared CSS/JavaScript, local links, and the published homepage. The
 portfolio remains a static GitHub Pages site with its existing blue glass

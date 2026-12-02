@@ -8,6 +8,47 @@ deployed state.
 
 ## [Unreleased]
 
+### Changed: Cedar, a ground-up redesign (3 December 2026)
+
+Every root page is rebuilt on a new design approved by the owner: cozy and
+professional, with every "generated design" tell removed. Content, facts,
+page URLs and section anchors are kept; the three write-ups are carried over
+in full.
+
+- **Look.** Sage engineering-pad paper by day and cedar green by evening, with
+  brass for lines and marks. Zilla Slab and Fira Sans replace Inter, Space
+  Grotesk and JetBrains Mono (self-hosted, OFL; Fira Code only in code blocks).
+  Photos become paper prints with their captions, "Now" and the Journey stops
+  become ruled index cards, and the home-server sketch is redrawn as an ink
+  diagram.
+- **Shared files.** New `site.css` and `site.js` serve every root page. The
+  previous `styles.css` and `script.js` are untouched and remain only for
+  `FUN/AQMgame.html`.
+- **Home.** Hero with the portrait print and the "Now" card; a brass CoDel
+  delay trace (drawn after the testbed captures) replaces the network canvas;
+  three case studies, four smaller projects, a numbered seven-stop career
+  route, tools as plain lists, a strip of journey photos, honors, and a
+  "Write to me" band with a copy button.
+- **Research.** All three write-ups readable in full beside an "On this page"
+  map; numbered figure captions; real code blocks instead of fake terminals.
+- **Journey.** A new engine: an opening, a route chart (time against city)
+  that draws as you scroll, three photo reels where prints land on a pile, the
+  craft cards, a packet's journey with a live packet card, and a finale. All
+  13 photos kept. Without JavaScript, or if the engine fails, it reads as a
+  static page.
+- **Homelab** (`server.html`, formerly the Service Access Panel), the Hub,
+  Privacy and the 404 page follow the same system; the live service check
+  reports in plain sentences.
+- **Themes.** Day and Evening; the first visit follows the system setting and
+  a choice is saved as before (`pf-theme`).
+- **Retired** (owner-approved): network-node canvas, aurora, cursor glow and
+  trail, typing role, count-up stats, glass catch-lights, per-section
+  fade-ups, the ⌘K command palette and the back-to-top button. Full motion stays
+  for every visitor; `AGENTS.md` lists the Cedar motion to preserve.
+- **Checks.** `tests/portfolio.test.cjs` is rewritten for Cedar (27 tests,
+  including full motion under OS reduced motion, save-data, small devices and
+  60 seconds without input); the motion-policy tripwire is unchanged.
+
 ### Changed: copy edits (29 November 2026)
 
 Wording and punctuation pass on the visible text of every page, the page

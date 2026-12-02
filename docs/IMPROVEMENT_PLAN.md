@@ -5,6 +5,10 @@
 > pause visible-page animations for inactivity or device settings were rejected
 > and reverted. Follow `AGENTS.md`, not those earlier recommendations.
 
+> **Design superseded — 3 December 2026:** the "liquid glass" design this audit
+> describes was replaced by the Cedar redesign. For the current structure see
+> `docs/ARCHITECTURE.md`; the findings below are kept as history.
+
 > Scope: the live site — `index.html`, `journey.html`, `blog.html`, `fun.html`,
 > `server.html`, `404.html`, `styles.css`, `script.js`, the SEO files and the
 > assets under `Files/`. **`FUN/` is out of scope by the owner's request** and is

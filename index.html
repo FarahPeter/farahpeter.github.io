@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#07112e">
-  <!-- Runs before first paint: restores the saved theme (no dark flash for light-theme
-       visitors) and marks the document as script-capable so reveal animations only
-       hide content when JavaScript is actually running. -->
-  <script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('pf-theme');if(t==='light'||t==='dark'){d.setAttribute('data-theme',t);}}catch(e){}})();</script>
+  <meta name="theme-color" content="#E4E9DF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16241E" media="(prefers-color-scheme: dark)">
+  <!-- Runs before first paint: applies the saved theme, or the system preference when
+       nothing is saved (no flash), and marks the document as script-capable. -->
+  <script>(function(){var d=document.documentElement,t=null;d.classList.add('js');try{t=localStorage.getItem('pf-theme');}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}d.setAttribute('data-theme',t);})();</script>
   <title>Peter Farah | Infrastructure Automation Engineer</title>
   <meta name="description" content="Portfolio of Peter Farah, Infrastructure Automation Engineer at Murex specialising in network security, AQM research, and infrastructure automation.">
   <link rel="canonical" href="https://peterfarah.com/">
@@ -27,222 +27,12 @@
   <meta name="twitter:description" content="Infrastructure Automation Engineer at Murex, Beirut, specialising in network security, AQM research, and self-hosted infrastructure.">
   <meta name="twitter:image" content="https://peterfarah.com/Files/images/og/og-home.jpg">
   <link rel="icon" href="Files/images/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2307112e'/><circle cx='16' cy='16' r='8' fill='none' stroke='%234d8dff' stroke-width='2.5'/><circle cx='16' cy='16' r='2.6' fill='%2322d3ee'/></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231F3B30'/><path d='M5 24H27' stroke='%23EEEADC' stroke-width='1.5'/><path d='M7 24Q16 2 25 24' fill='none' stroke='%23E0A846' stroke-width='3' stroke-linecap='round'/></svg>">
   <link rel="apple-touch-icon" href="Files/images/icons/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preload" href="Files/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="Files/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <style id="index-motion">
-    /* ======================================================================
-       Homepage motion — "quiet telemetry, typeset". Journey's vocabulary at a
-       tenth of the volume: mono labels decode, hairlines draw, a packet rides
-       a route, glass catches the light, live lights ping on one heartbeat.
-       Every entrance plays once and ends on the element's resting style.
-       Hidden starting states exist only as `backwards`-filled keyframes keyed
-       on html.js (hero), html.reveal-ready …section.reveal.in (sections) or
-       JS-added classes, so without JS nothing is hidden or animated.
-       The decode, the route trace and the portrait glare are injected by
-       script.js (editorial module).
-       Full motion per AGENTS.md — no preference, device or idle gates. */
-
-    /* ---- 1. Hero boot: the glass panel is there, its contents type in ---- */
-    @keyframes im-rise  { from { opacity: 0; translate: 0 10px; } }
-    @keyframes im-tile  { from { opacity: 0; translate: 0 14px; } }
-    @keyframes im-lift  { from { translate: 0 14px; } }
-    /* the name settles with a transform: letter-spacing would reflow it (and
-       flip it between one and two lines on ~300px screens) */
-    @keyframes im-name  { from { scale: 1.02; } }
-    html.js .hero-intro > *                { animation: im-rise .65s var(--ease) backwards; }
-    html.js .hero-intro > .hero-role       { animation-delay: 120ms; }
-    html.js .hero-intro > .hero-tagline    { animation-delay: 180ms; }
-    html.js .hero-intro > .social-icons    { animation-delay: 240ms; }
-    html.js .hero-intro > .btn-group       { animation-delay: 300ms; }
-    html.js .hero-intro > .hero-name {
-      transform-origin: 0 60%;
-      animation: im-rise .65s var(--ease) 60ms backwards,
-                 im-name 1.1s var(--ease) 60ms backwards,
-                 name-shift 8s var(--ease) infinite alternate;      /* name-shift keeps its 0 s start */
-    }
-    /* tiles fade themselves — never .hero-bento/.hero, which would flatten the glass.
-       The portrait is the page's largest paint (LCP), so it is visible from the
-       first frame and only settles; the stats strip only fades, so the counter's
-       0.4 visibility threshold sees its resting position. */
-    html.js .hero-bento > .hero-photo { animation: im-lift .8s var(--ease) 100ms backwards; }
-    html.js .hero-bento > .hero-now   { animation: im-tile .8s var(--ease) 180ms backwards; }
-    html.js .hero > .hero-stats       { animation: im-fade .8s var(--ease) 260ms backwards; }
-
-    /* ---- 3. Stat strip: dividers draw as the figures count ---- */
-    .hero-stat:nth-child(2) { --k: 1; } .hero-stat:nth-child(3) { --k: 2; } .hero-stat:nth-child(4) { --k: 3; }
-    .hero-stats.count-armed .hero-stat::after { transform-origin: 0 50%; }
-    .hero-stats.count-armed:not(.counted) .hero-stat::before { transform: scaleY(0); }   /* vertical dividers: from the centre */
-    .hero-stats.count-armed:not(.counted) .hero-stat::after  { transform: scaleX(0); }   /* phone row hairline: from the left */
-    .hero-stats.count-armed.counted .hero-stat::before,
-    .hero-stats.count-armed.counted .hero-stat::after { transition: transform .7s var(--ease) calc(300ms + var(--k, 0) * 90ms); }
-
-    /* ---- 4. One heartbeat: live lights ping instead of blink ---- */
-    .now-dot { position: relative; animation: none; }                 /* steady core */
-    .now-dot::after {
-      content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid var(--accent-2);
-      opacity: 0; pointer-events: none; animation: im-sonar 2.4s cubic-bezier(.2,.6,.3,1) infinite;
-    }
-    @keyframes im-sonar { from { transform: scale(1); opacity: .7; } to { transform: scale(2.8); opacity: 0; } }
-    .xp-list > .xp-current::after { animation: im-hop-ping 2.4s cubic-bezier(.2,.6,.3,1) infinite; }
-    @keyframes im-hop-ping {
-      from { box-shadow: 0 0 0 4px var(--accent-soft), 0 0 14px var(--accent-glow), 0 0 0 4px var(--accent-line); }
-      to   { box-shadow: 0 0 0 4px var(--accent-soft), 0 0 14px var(--accent-glow), 0 0 0 12px transparent; }
-    }
-
-    /* ---- 6. Section head phrase: dash draws, kicker decodes (JS), title
-            rises out of a slot, the rule draws with a packet on its tip ---- */
-    @keyframes im-draw-x { from { transform: scaleX(0); } }
-    /* slot: the clip's bottom edge starts on the title's resting baseline box and
-       the text rises up past it (the edge then eases out to clear descenders) */
-    @keyframes im-slot   { from { clip-path: inset(-20% -4% .35em -4%); translate: 0 .35em; }
-                           to   { clip-path: inset(-20% -4% -30% -4%); translate: 0 0; } }
-    @keyframes im-fade   { from { opacity: 0; } }
-    @keyframes im-num    { from { opacity: 0; translate: -.18em 0; } }
-    @keyframes im-up8    { from { opacity: 0; translate: 0 8px; } }
-    /* the rule is revealed in place (not scaled), so its gradient never moves */
-    @keyframes im-draw-rule { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-    /* the packet rides the rule's tip and fades with the rule's gradient: on the
-       rule's curve, 32% → 58% of the time is ~34% → 85% of the width */
-    @keyframes im-packet {
-      0% { background-position: 0% 50%; opacity: 0; } 8% { opacity: 1; } 32% { opacity: 1; } 58% { opacity: 0; }
-      100% { background-position: 100% 50%; opacity: 0; }
-    }
-    main > section.reveal .kicker::before { transform-origin: 0 50%; }
-    html.reveal-ready main > section.reveal.in .kicker::before { animation: im-draw-x .45s var(--ease) backwards; }
-    html.reveal-ready main > section.reveal.in .section-title {
-      animation: im-slot .8s var(--ease) .1s backwards, im-fade .45s linear .1s backwards;
-    }
-    html.reveal-ready main > section.reveal.in .section-head::after {
-      animation: im-draw-rule 1.3s cubic-bezier(.45,.05,.25,1) .18s backwards;
-    }
-    /* The packet shares the rule's curve and timing. It is a dot painted into a
-       strip 13px wider than the head on each side; a percentage background
-       position then puts the dot's centre at exactly that share of the head's
-       width — no layout, no transform layer, just a small repaint. */
-    html.reveal-ready main > section.reveal.in .section-head::before {
-      content: ""; position: absolute; left: -13px; right: -13px; bottom: -12.5px; height: 26px;
-      background:
-        radial-gradient(circle, var(--accent-2) 0 2.5px, transparent 3.2px),
-        radial-gradient(circle, var(--accent-soft) 0 5.5px, transparent 6.2px),
-        radial-gradient(circle, var(--accent-glow), transparent 12px);
-      background-size: 26px 26px; background-repeat: no-repeat; background-position: 0% 50%;
-      opacity: 0; pointer-events: none; animation: im-packet 1.3s cubic-bezier(.45,.05,.25,1) .18s backwards;
-    }
-    html.reveal-ready main > section.reveal.in .head-num { animation: im-num 1.2s var(--ease) .24s backwards; }
-    html.reveal-ready main > section.reveal.in .section-intro { animation: im-up8 .7s var(--ease) .26s backwards; }
-
-    /* ---- 8. Career route trace (geometry mirrors styles.css .xp-row::before/::after — update together) ---- */
-    .xp-list { --xp-x: 157px; --xp-dot: 32.5px; }                            /* 168 - 11 ; marker top 26 + 6.5 */
-    @media (max-width: 620px) { .xp-list { --xp-x: 6px; --xp-dot: 10.5px; } } /* left 6 ; marker top 4 + 6.5 */
-    .xp-trace { position: absolute; left: var(--xp-x); top: var(--xp-dot); width: 2px; height: 0; z-index: 1; pointer-events: none; }
-    .xp-fill {
-      position: absolute; inset: 0; border-radius: 2px; transform-origin: 50% 0; transform: scaleY(0); will-change: transform;
-      background: linear-gradient(180deg, var(--accent-2), var(--accent)); box-shadow: 0 0 8px var(--accent-glow);
-    }
-    .xp-pkt {
-      position: absolute; left: -2px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2);
-      box-shadow: 0 0 0 3px var(--accent-soft), 0 0 10px var(--accent-glow); opacity: 0; transition: opacity .3s var(--ease);
-      will-change: transform;                                                /* scroll-driven writes stay on the compositor */
-    }
-    .xp-trace.is-mid .xp-pkt { opacity: .95; }
-    .xp-list > .xp-row > .xp-card { z-index: 2; }                            /* phones: the trace passes behind cards */
-    html.reveal-ready #experience .xp-trace { transition: opacity .6s var(--ease) .3s; }
-    html.reveal-ready #experience:not(.in) .xp-trace { opacity: 0; }         /* no fill before its rows arrive */
-    /* Phones: the trace runs under the cards, but a row is its own stacking
-       context while its stagger translate runs, which would put the trace on
-       top of its card. Wait until the last row has landed (160 + 6 × 70 + 600 ms). */
-    @media (max-width: 620px) { html.reveal-ready #experience .xp-trace { transition-delay: 1.2s; } }
-    .xp-list.xp-armed > .xp-row::after { transition: background-color .45s var(--ease), box-shadow .45s var(--ease); }
-    .xp-list > .xp-row.xp-lit::after { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), 0 0 18px var(--accent-glow); }
-
-    /* ---- 9a. Glass catch-light: the 1px ring brightens in a pool at the cursor ---- */
-    /* Per-theme strength so the same effect reads alike: on the dark canvas the
-       ring is already pale, so the pool is a lighter azure at full strength; on
-       the light canvas a saturated blue would be a bold arc, so it is halved.
-       --glint is the certificate chip's one-shot sheen (11). */
-    :root { --catch: color-mix(in srgb, var(--accent-bright) 45%, white); --catch-a: 100%; --glint: rgba(255, 255, 255, .55); }
-    :root[data-theme="light"] { --catch: var(--accent-bright); --catch-a: 45%; --glint: rgba(255, 255, 255, .5); }
-    @property --ring-a { syntax: '<number>'; inherits: false; initial-value: 0; }
-    /* --ring-a lives on the ::after itself (inherits:false); --mx/--my inherit from the tile */
-    .tile-hover:not(.hero-now)::after {
-      --ring-a: 0; transition: background .35s, --ring-a .3s var(--ease);
-      background: radial-gradient(180px circle at var(--mx) var(--my), color-mix(in srgb, var(--catch) calc(var(--ring-a) * var(--catch-a)), transparent), transparent 70%),
-                  linear-gradient(135deg, var(--ring-hi), var(--ring-mid) 40%, var(--ring-accent) 100%);
-    }
-    .tile-hover:not(.hero-now):hover::after {
-      --ring-a: 1;
-      background: radial-gradient(180px circle at var(--mx) var(--my), color-mix(in srgb, var(--catch) calc(var(--ring-a) * var(--catch-a)), transparent), transparent 70%),
-                  linear-gradient(135deg, var(--ring-hi), var(--ring-accent) 55%, var(--accent-line) 100%);
-    }
-    .tile-hover:not(.hero-now):focus-within:not(:hover)::after { --mx: 50%; --my: 0px; --ring-a: .55; }   /* keyboard: the top edge lights */
-
-    /* ---- 9b. Portrait glare (span injected for fine pointers) ---- */
-    .hero-photo { --glare: rgba(255, 255, 255, .14); }
-    [data-theme="light"] .hero-photo { --glare: rgba(255, 255, 255, .26); }
-    .hero-photo > .photo-glare {
-      position: absolute; inset: 8px; z-index: 1; pointer-events: none; border-radius: calc(var(--radius-lg) - 4px);
-      background: radial-gradient(240px circle at calc(var(--mx) - 8px) calc(var(--my) - 8px), var(--glare), transparent 65%);
-      opacity: 0; transition: opacity .4s var(--ease);
-    }
-    .hero-photo:hover > .photo-glare { opacity: 1; }
-
-    /* ---- 10. Case-study images: aperture on arrival, window zoom on hover ---- */
-    @keyframes im-aperture { from { clip-path: inset(7% round 12px); } to { clip-path: inset(0 round 12px); } }
-    .project.feature .project-image { clip-path: inset(0 round 12px); transition: scale .8s var(--ease), clip-path .8s var(--ease); }
-    /* counter-inset keeps the zoomed image inside its 12px box: (1 - 1/1.035) / 2 ; 12 / 1.035 */
-    .project.feature:is(:hover, :focus-within) .project-image { scale: 1.035; clip-path: inset(1.691% round 11.6px); }
-    html.reveal-ready #projects.reveal.in .project.feature .project-image {
-      animation: im-aperture .9s var(--ease) calc(280ms + var(--i, 0) * 70ms) backwards;
-    }
-
-    /* ---- 11. Link-up: toolbox ports power on, credentials glint once ---- */
-    #skills .tech-tag:nth-child(2) { --t: 1; } #skills .tech-tag:nth-child(3) { --t: 2; } #skills .tech-tag:nth-child(4) { --t: 3; }
-    #skills .tech-tag:nth-child(5) { --t: 4; } #skills .tech-tag:nth-child(6) { --t: 5; } #skills .tech-tag:nth-child(7) { --t: 6; }
-    #skills .tech-tag:nth-child(8) { --t: 7; } #skills .tech-tag:nth-child(9) { --t: 8; } #skills .tech-tag:nth-child(10) { --t: 9; }
-    @keyframes im-link {
-      0%   { opacity: .3; scale: 1; }
-      45%  { opacity: 1; scale: 1.6; box-shadow: 0 0 10px var(--accent-glow); }
-      100% { opacity: 1; scale: 1; }
-    }
-    html.reveal-ready #skills.reveal.in .tech-tag::before {
-      animation: im-link .6s var(--ease) calc(640ms + var(--i, 0) * 70ms + var(--t, 0) * 45ms) backwards;
-    }
-    .cert-ico { overflow: hidden; }                                          /* the chip's own shadow is not clipped */
-    .cert-ico::before {
-      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
-      background: linear-gradient(115deg, transparent 35%, var(--glint) 50%, transparent 65%) 130% 0 / 250% 100% no-repeat;
-    }
-    @keyframes im-glint { from { opacity: 1; background-position: 130% 0; } to { opacity: 1; background-position: -30% 0; } }
-    html.reveal-ready #certificates.reveal.in .cert-ico::before {
-      animation: im-glint .9s var(--ease) calc(610ms + var(--i, 0) * 70ms) backwards;
-    }
-
-    /* ---- Print: everything at rest, nothing injected ---- */
-    @media print {
-      .xp-trace, .photo-glare, .section-head::before, .head-num { display: none !important; }
-      .hero-intro > *, .hero-bento > .tile, .hero > .hero-stats, .section-title, .section-intro, .kicker::before,
-      .section-head::after, .project-image, .tech-tag::before, .cert-ico::before, .now-dot::after, .xp-list > .xp-current::after {
-        animation: none !important; transition: none !important;
-      }
-      .hero-stat::before, .hero-stat::after { transform: none !important; transition: none !important; }
-      .project.feature .project-image { clip-path: none !important; scale: none !important; }
-      /* hops print alike, whatever the trace had lit on screen */
-      .xp-list > .xp-row.xp-lit::after {
-        background: var(--bg) !important; box-shadow: 0 0 0 4px var(--accent-soft), 0 0 14px var(--accent-glow) !important; transition: none !important;
-      }
-    }
-
-    /* ---- Hidden tabs: pause (restates name-shift's pause, which the hero
-            shorthand above would otherwise override). typing() also holds
-            its keystrokes while hidden, so the caret waits with it. ---- */
-    html.bg-hidden .hero-intro > *, html.bg-hidden .hero-intro > .hero-name, html.bg-hidden .hero-bento > .tile,
-    html.bg-hidden .hero > .hero-stats, html.bg-hidden .now-dot::after, html.bg-hidden .xp-list > .xp-current::after,
-    html.bg-hidden .hero-role .typing-out::after { animation-play-state: paused; }
-  </style>
+  <link rel="preload" href="Files/fonts/zilla-slab-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="Files/fonts/fira-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
 
   <!-- JSON-LD Structured Data -->
   <script type="application/ld+json">
@@ -291,522 +81,420 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Background + Cursor -->
-  <div id="bg-aurora"><span class="orb"></span><span class="orb2"></span></div>
-  <canvas id="net-canvas"></canvas>
-  <canvas id="mouse-trail"></canvas>
-  <div id="cursor-dot"></div>
-
-  <!-- Scroll Progress -->
-  <div id="vertical-scroll-track"><div id="vertical-scroll-progress"></div></div>
-
-  <!-- ===== NAVIGATION ===== -->
-  <nav aria-label="Main navigation">
-    <a href="index.html" class="nav-logo" aria-current="page">Peter Farah</a>
-
-    <div class="nav-right">
-      <ul class="nav-links" id="nav-links">
-        <li><a href="#about">About</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#experience">Timeline</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#certificates">Certificates</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li><a href="journey.html" class="nav-highlight">Journey</a></li>
-        <li><a href="blog.html" class="nav-highlight">Research</a></li>
-        <li><a href="server.html" class="nav-highlight">Server</a></li>
-        <li><a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" class="nav-highlight" target="_blank" rel="noopener">CV</a></li>
+  <header class="site-head">
+    <nav class="site-nav wrap" aria-label="Main navigation">
+      <a class="wordmark" href="index.html" aria-current="page">Peter Farah</a>
+      <ul class="nav-links">
+        <li><a href="#projects">Work</a></li>
+        <li><a href="blog.html">Research</a></li>
+        <li><a href="journey.html">Journey</a></li>
+        <li><a href="server.html">Homelab</a></li>
+        <li><a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" target="_blank" rel="noopener">CV (PDF)</a></li>
       </ul>
-
-      <button type="button" class="cmd-trigger-hint" id="cmd-trigger" aria-label="Open command palette">
-        <kbd>⌘K</kbd> Search
+      <div class="theme-switch" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-value="light" aria-pressed="true">Day</button>
+        <button type="button" data-theme-value="dark" aria-pressed="false">Evening</button>
+      </div>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu-sheet">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Menu
       </button>
-
-      <button type="button" id="theme-toggle" aria-label="Toggle theme" style="position:relative;">
-        <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-        </svg>
-        <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-      </button>
-
-      <button type="button" class="menu-toggle" id="mobile-menu-btn" aria-label="Open navigation" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Mobile Drawer Overlay -->
-  <div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
-
-  <!-- Mobile Drawer -->
-  <aside class="nav-drawer" id="nav-drawer" aria-label="Mobile navigation">
-    <div class="nav-drawer-header">
-      <span class="nav-logo">Menu</span>
-      <button type="button" class="nav-drawer-close" id="drawer-close" aria-label="Close navigation">✕</button>
-    </div>
-    <a href="#about">About</a>
-    <a href="#projects">Projects</a>
-    <a href="#experience">Career Timeline</a>
-    <a href="#skills">Skills</a>
-    <a href="#certificates">Certificates &amp; Honors</a>
-    <a href="#contact">Contact</a>
-    <div class="nav-drawer-divider"></div>
-    <a href="journey.html" class="nav-highlight">Journey</a>
-    <a href="blog.html" class="nav-highlight">Research &amp; Blog</a>
-    <a href="server.html" class="nav-highlight">Server Access</a>
-    <a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" class="nav-highlight" target="_blank" rel="noopener">Download CV</a>
-    <div class="nav-drawer-divider"></div>
-    <button type="button" class="nav-drawer-theme" id="drawer-theme" aria-label="Toggle theme">
-      <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/>
-      </svg>
-      Toggle Theme
-    </button>
-  </aside>
+    </nav>
+  </header>
 
   <main id="main" tabindex="-1">
 
-  <!-- ===== HERO (BENTO) ===== -->
-  <header class="hero">
-    <div class="hero-bento">
-
-      <div class="tile tile-hover hero-intro">
-        <span class="hero-hello">Hi, I'm</span>
-        <h1 class="hero-name">Peter Farah</h1>
-        <p class="hero-role"><span class="visually-hidden">Infrastructure Automation Engineer</span><span class="typing-effect" aria-hidden="true" data-text="Infrastructure Automation Engineer"><span class="typing-sizer">Infrastructure Automation Engineer</span><span class="typing-out">Infrastructure Automation Engineer</span></span></p>
-        <p class="hero-tagline">I build secure, observable infrastructure, from router queue research and enterprise networks to infrastructure automation at Murex.</p>
-        <div class="social-icons">
-          <a href="https://www.linkedin.com/in/peter-farah-i" target="_blank" rel="noopener" aria-label="LinkedIn">
-            <svg viewBox="0 0 24 24"><path d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8h4V24h-4V8zm7.5 0h3.8v2.2h.1c.5-1 1.8-2.2 3.8-2.2 4 0 4.8 2.6 4.8 6V24h-4v-7.7c0-1.8 0-4-2.5-4s-3 2-3 3.9V24h-4V8z"/></svg>
-          </a>
-          <a href="https://github.com/FarahPeter" target="_blank" rel="noopener" aria-label="GitHub">
-            <svg viewBox="0 0 24 24"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.92.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.69-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.38.97.11-.75.41-1.27.75-1.56-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.45.11-3.02 0 0 .97-.31 3.18 1.19a11.1 11.1 0 0 1 5.8 0c2.2-1.5 3.17-1.19 3.17-1.19.63 1.57.23 2.73.11 3.02.74.81 1.18 1.85 1.18 3.11 0 4.44-2.69 5.41-5.25 5.69.42.36.8 1.08.8 2.18 0 1.57-.01 2.84-.01 3.22 0 .31.21.68.8.56A10.99 10.99 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
-          </a>
-          <a href="mailto:peter@peterfarah.com" aria-label="Email">
-            <svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 2v.01L12 13 4 6.01V6h16zM4 18V8l8 5 8-5v10H4z"/></svg>
-          </a>
-        </div>
-        <div class="btn-group">
-          <a href="#projects" class="btn btn-primary">View projects <span aria-hidden="true">↗</span></a>
-          <a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" class="btn" target="_blank" rel="noopener">Download CV</a>
-          <a href="mailto:peter@peterfarah.com" class="btn">Contact Me</a>
+    <!-- ===== Hero ===== -->
+    <header class="hero wrap" id="about">
+      <div class="hero-copy">
+        <h1 class="hero-name"><span>Peter</span> <span>Farah</span></h1>
+        <p class="hero-lede">Infrastructure automation engineer at Murex, in Beirut.</p>
+        <p class="hero-text">I work in the space between packets: low-level networking, infrastructure automation and threat intelligence. I like systems I can measure, automate and trust.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#projects">See selected work</a>
+          <a class="btn btn-ghost" href="Files/CV/CV_V16/CV-Peter_Farah.pdf" target="_blank" rel="noopener">Download CV (PDF)</a>
+          <a class="mail" href="mailto:peter@peterfarah.com">peter@peterfarah.com</a>
         </div>
       </div>
+      <div class="hero-photo">
+        <div class="print">
+          <img src="Files/images/profile/profile-720.jpg"
+               srcset="Files/images/profile/profile-480.webp 480w, Files/images/profile/profile-720.webp 720w, Files/images/profile/profile-960.webp 960w, Files/images/profile/profile-1280.webp 1280w"
+               sizes="(max-width: 900px) calc(100vw - 60px), 420px"
+               width="720" height="960" fetchpriority="high" decoding="async"
+               alt="Portrait of Peter Farah outside Institut Polytechnique de Paris, French and EU flags behind him">
+        </div>
+        <p class="cap">Palaiseau, outside IP Paris</p>
+        <aside class="now-card" aria-labelledby="now-title">
+          <h2 id="now-title">Now</h2>
+          <p>Infrastructure Automation Engineer at Murex, Beirut, since March 2026.</p>
+          <p>Ansible, Jenkins, Git and Kubernetes, with Terraform on Azure.</p>
+        </aside>
+      </div>
+    </header>
 
-      <div class="tile tile-hover hero-photo">
-        <img id="profile-image" src="Files/images/profile/profile-720.jpg"
-             srcset="Files/images/profile/profile-480.webp 480w, Files/images/profile/profile-720.webp 720w, Files/images/profile/profile-960.webp 960w, Files/images/profile/profile-1280.webp 1280w"
-             sizes="(max-width: 620px) calc(100vw - 60px), (max-width: 900px) 50vw, 360px"
-             width="720" height="960" fetchpriority="high" decoding="async" alt="Portrait of Peter Farah in front of the Institut Polytechnique de Paris">
-        <span class="photo-geo" aria-hidden="true">Palaiseau &middot; 48.71&deg;N 2.25&deg;E</span>
-      </div>
-
-      <div class="tile tile-hover hero-now">
-        <span class="now-label"><span class="now-dot"></span> Currently</span>
-        <span class="now-role">Building CI/CD &amp; infrastructure automation</span>
-        <span class="now-meta">Murex &middot; Beirut &middot; Ansible &middot; Jenkins &middot; Kubernetes</span>
-      </div>
-
-    </div>
-
-    <!-- Stats — one full-width glass strip -->
-    <div class="tile hero-stats">
-      <div class="hero-stat">
-        <span class="hero-stat-number" data-target="3" data-suffix="+">3+</span>
-        <span class="hero-stat-label">Years Experience</span>
-      </div>
-      <div class="hero-stat">
-        <span class="hero-stat-number" data-target="7">7</span>
-        <span class="hero-stat-label">AQM Algorithms Classified</span>
-      </div>
-      <div class="hero-stat">
-        <span class="hero-stat-number" data-target="100" data-suffix="+">100+</span>
-        <span class="hero-stat-label">Switches Hardened</span>
-      </div>
-      <div class="hero-stat">
-        <span class="hero-stat-number" data-target="36" data-suffix=" TB">36 TB</span>
-        <span class="hero-stat-label">Raw NAS Storage</span>
+    <!-- The CoDel trace: decorative, so hidden from assistive tech; the caption says what it is. -->
+    <div class="trace" aria-hidden="true">
+      <div class="trace-floor"></div>
+      <div class="trace-run">
+        <svg width="1920" height="150" viewBox="0 0 1920 150" fill="none" focusable="false"><path class="trace-draw" pathLength="1" d="M0 128 Q111 -36 222 128 L227 119 L232 128 L240 128 Q351 -24 462 128 L467 120 L472 128 L480 128 Q591 -30 702 128 L707 119 L712 128 L720 128 Q831 -18 942 128 L947 121 L952 128 L960 128 Q1071 -34 1182 128 L1187 119 L1192 128 L1200 128 Q1311 -26 1422 128 L1427 120 L1432 128 L1440 128 Q1551 -22 1662 128 L1667 121 L1672 128 L1680 128 Q1791 -32 1902 128 L1907 119 L1912 128 L1920 128" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <svg width="1920" height="150" viewBox="0 0 1920 150" fill="none" focusable="false"><path d="M0 128 Q111 -36 222 128 L227 119 L232 128 L240 128 Q351 -24 462 128 L467 120 L472 128 L480 128 Q591 -30 702 128 L707 119 L712 128 L720 128 Q831 -18 942 128 L947 121 L952 128 L960 128 Q1071 -34 1182 128 L1187 119 L1192 128 L1200 128 Q1311 -26 1422 128 L1427 120 L1432 128 L1440 128 Q1551 -22 1662 128 L1667 121 L1672 128 L1680 128 Q1791 -32 1902 128 L1907 119 L1912 128 L1920 128" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
       </div>
     </div>
-  </header>
-
-  <!-- ===== ABOUT ===== -->
-  <section class="reveal" id="about">
-    <div class="section-head">
-      <span class="head-num" aria-hidden="true">01</span>
-      <span class="kicker">About</span>
-      <h2 class="section-title">Engineering <span class="grad">at the edge of the network</span></h2>
-    </div>
-    <div class="tile tile-pad-lg">
-      <p>
-        I'm a network and infrastructure engineer specialising in low-level networking, infrastructure automation, and threat intelligence. I hold a Master's in Cybersecurity from the <strong>Institut Polytechnique de Paris</strong> (graduated with highest distinction) and a Bachelor's in Computer and Communication Engineering from the <strong>American University of Beirut</strong>.
-      </p>
-      <p style="margin-bottom:0;">
-        Currently, I am an Infrastructure Automation Engineer at <strong>Murex</strong>, working with Ansible, Jenkins, Git, and Kubernetes. My broader experience spans managing enterprise network infrastructure at Dar, integrating automated security monitoring pipelines at Exeo, and developing Active Queue Management (AQM) classification frameworks during my research internships. Across these roles I've turned infrastructure and security problems into automated, observable systems, from CI/CD pipelines to hardened enterprise networks.
-      </p>
-    </div>
-  </section>
-
-  <!-- ===== PROJECTS ===== -->
-  <section class="reveal" id="projects">
-    <div class="section-head">
-      <span class="head-num" aria-hidden="true">02</span>
-      <span class="kicker">Selected work</span>
-      <h2 class="section-title">Selected <span class="grad">projects</span></h2>
-      <p class="section-intro">Research, infrastructure, and automation, with the implementation details one click away.</p>
+    <div class="wrap">
+      <p class="cap trace-cap">Delay through a CoDel queue, drawn after my testbed traces. Queues decide who waits; my research taught a classifier to name them.</p>
     </div>
 
-    <div class="projects-grid">
+    <!-- ===== Selected work ===== -->
+    <section class="wrap sec" id="projects" aria-labelledby="work-title">
+      <h2 class="h2" id="work-title">Selected work</h2>
+      <p class="intro">Research, infrastructure and automation. Each project links to a longer write-up with the details.</p>
 
-      <article class="tile tile-hover project feature" aria-labelledby="project-aqm-title">
-        <img class="project-image" src="Files/images/Blog/AQMResearche/LAB-900.webp" width="900" height="507" loading="lazy" decoding="async" alt="Router testbed used for AQM classification research">
-        <span class="project-kind">Network research</span>
-        <h3 id="project-aqm-title">Fingerprinting router queues</h3>
-        <p>Identify a router's queue management algorithm from end-to-end RTT measurements.</p>
-        <dl class="project-facts">
-          <dt>Built</dt><dd>A C traffic testbed and two-stage Python classifier using Dynamic Time Warping.</dd>
-          <dt>Result</dt><dd>Classification of seven queue disciplines, with a browser simulator to explore congestion and latency.</dd>
-        </dl>
-        <div class="tech-tags"><span class="tech-tag">C</span><span class="tech-tag">Python</span><span class="tech-tag">DTW</span></div>
-        <div class="project-actions">
-          <a href="blog.html#aqm-research">Read the AQM case study <span aria-hidden="true">→</span></a>
-          <a href="FUN/AQMgame.html">Try the network simulator <span aria-hidden="true">↗</span></a>
+      <article class="case" aria-labelledby="case-aqm">
+        <figure class="case-fig print" data-develop>
+          <img class="wide" src="Files/images/journey/web/07-testbed-900.jpg"
+               srcset="Files/images/journey/web/07-testbed-900.jpg 900w, Files/images/journey/web/07-testbed-1600.jpg 1600w"
+               sizes="(max-width: 900px) calc(100vw - 60px), 620px"
+               width="1600" height="900" loading="lazy" decoding="async"
+               alt="Two desktop towers either side of a network switch on a worn wooden bench, terminals showing bitrate, queue-length and RTT measurements">
+          <figcaption><b>The testbed, 2025</b>Two hosts, one bottleneck between them, and a script asking the queue what it is.</figcaption>
+        </figure>
+        <div class="case-text">
+          <h3 id="case-aqm">Name that queue</h3>
+          <p class="desc">A C traffic testbed and a two-stage Python classifier that identify which queue-management algorithm a router runs, using only round-trip times measured from outside.</p>
+          <dl class="facts">
+            <dt>Built</dt><dd>Custom C senders and RTT capture, a CoDel simulation, and a Dynamic Time Warping classifier.</dd>
+            <dt>Result</dt><dd>Seven disciplines told apart, from CoDel to FIFO, and 87% accuracy on a live network.</dd>
+            <dt>Tools</dt><dd>C, Python, Linux tc, DTW</dd>
+          </dl>
+          <div class="links">
+            <a href="blog.html#aqm-research">Read the write-up<span class="visually-hidden"> on AQM classification</span></a>
+            <a href="FUN/AQMgame.html">Try the queue simulator</a>
+          </div>
         </div>
       </article>
 
-      <article class="tile tile-hover project feature" aria-labelledby="project-nas-title">
-        <img class="project-image" src="Files/images/Blog/NAS/NAS_main-900.webp" width="900" height="675" loading="lazy" decoding="async" alt="Synology NAS and self-hosted infrastructure setup">
-        <span class="project-kind">Self-hosted infrastructure</span>
-        <h3 id="project-nas-title">A home for data and apps</h3>
-        <p>A Synology DS925+ platform for resilient storage and containerized applications.</p>
-        <dl class="project-facts">
-          <dt>Built</dt><dd>2 × 18 TB drives in SHR-1, scheduled snapshots, a dedicated 2 TB SSD, and Docker services.</dd>
-          <dt>Result</dt><dd>Single-drive fault tolerance and remote access through Cloudflare Zero Trust, without port forwarding.</dd>
-        </dl>
-        <div class="tech-tags"><span class="tech-tag">Docker</span><span class="tech-tag">Django</span><span class="tech-tag">Cloudflare</span></div>
-        <div class="project-actions">
-          <a href="blog.html#home-nas">Explore the NAS architecture <span aria-hidden="true">→</span></a>
-          <a href="https://shop.farmavetservices.com" target="_blank" rel="noopener">Visit the Django shop <span aria-hidden="true">↗</span></a>
+      <article class="case flip" aria-labelledby="case-nas">
+        <figure class="case-fig print" data-develop>
+          <picture>
+            <source type="image/webp" srcset="Files/images/Blog/NAS/NAS_main-900.webp 900w, Files/images/Blog/NAS/NAS_main-1600.webp 1600w" sizes="(max-width: 900px) calc(100vw - 60px), 620px">
+            <img class="four-three" src="Files/images/Blog/NAS/NAS_main-900.jpg" width="1600" height="1200" loading="lazy" decoding="async"
+                 alt="A four-bay Synology DS925+ on a wooden desk, green drive lights on, a router and access point behind it">
+          </picture>
+          <figcaption><b>Synology DS925+, Beirut</b>Eighteen terabytes twice over, snapshotting quietly in the corner of a room.</figcaption>
+        </figure>
+        <div class="case-text">
+          <h3 id="case-nas">Production values at home</h3>
+          <p class="desc">A NAS that backs up my phone photos and PC files and runs a handful of containerised apps.</p>
+          <dl class="facts">
+            <dt>Built</dt><dd>Two 18 TB Exos drives in SHR-1 on Btrfs, daily snapshots kept 90 days and monthly ones kept a year, Docker apps, and Prometheus with Grafana.</dd>
+            <dt>Result</dt><dd>Single-drive fault tolerance, instant rollback after a deletion, and remote access through one Cloudflare Zero Trust tunnel with no open ports.</dd>
+            <dt>Tools</dt><dd>Synology DSM, Docker, Grafana, Cloudflare Zero Trust</dd>
+          </dl>
+          <div class="links">
+            <a href="blog.html#home-nas">Read the write-up<span class="visually-hidden"> on the home NAS</span></a>
+            <a href="https://shop.farmavetservices.com" target="_blank" rel="noopener">Visit the Django shop</a>
+          </div>
         </div>
       </article>
 
-      <article class="tile tile-hover project feature" aria-labelledby="project-homelab-title">
-        <img class="project-image project-image-diagram" src="Files/images/Blog/HomeServer/FullArchitecture-900.webp" width="900" height="925" loading="lazy" decoding="async" alt="Architecture diagram of the Ubuntu home server and monitoring services">
-        <span class="project-kind">Automation &amp; observability</span>
-        <h3 id="project-homelab-title">An observable home server</h3>
-        <p>Python services on an Ubuntu VM, with monitoring built into the architecture.</p>
-        <dl class="project-facts">
-          <dt>Built</dt><dd>Automated YouTube publishing, media ingestion, and Prometheus and Grafana monitoring.</dd>
-          <dt>Result</dt><dd>Repeatable service workflows with visibility into their operation and access through Cloudflare Zero Trust.</dd>
-        </dl>
-        <div class="tech-tags"><span class="tech-tag">Python</span><span class="tech-tag">Linux</span><span class="tech-tag">Prometheus</span></div>
-        <div class="project-actions">
-          <a href="blog.html#home-server">Explore the server architecture <span aria-hidden="true">→</span></a>
+      <article class="case" aria-labelledby="case-server">
+        <figure class="case-fig diagram">
+          <div class="diagram-sheet">
+            <svg viewBox="0 0 720 440" role="img" aria-labelledby="dg-title">
+              <title id="dg-title">Home server diagram. On an Ubuntu VM, a YouTube pipeline and an FTP ingest service feed exporters, then Prometheus, then Grafana, with Uptime Kuma alongside. cloudflared opens an outbound tunnel through the home router to Cloudflare Zero Trust, which serves the ssh, grafana and up hostnames.</title>
+              <rect class="dg-frame" x="12" y="12" width="456" height="416" rx="6"/>
+              <text class="dg-h" x="32" y="42">Ubuntu VM</text>
+              <text class="dg-s" x="116" y="42">systemd services</text>
+              <rect class="dg-box" x="36" y="64" width="196" height="52" rx="4"/>
+              <text class="dg-t" x="52" y="95">YouTube pipeline</text>
+              <rect class="dg-box" x="252" y="64" width="192" height="52" rx="4"/>
+              <text class="dg-t" x="268" y="95">FTP media ingest</text>
+              <path class="dg-line" pathLength="1" d="M134 116 V144 M348 116 V144 M96 144 H348 M96 144 V166"/>
+              <path class="dg-arrow" pathLength="1" d="M91 162 L96 170 L101 162"/>
+              <rect class="dg-box" x="36" y="172" width="120" height="52" rx="4"/>
+              <text class="dg-t" x="52" y="203">Exporters</text>
+              <rect class="dg-box" x="180" y="172" width="128" height="52" rx="4"/>
+              <text class="dg-t" x="196" y="203">Prometheus</text>
+              <rect class="dg-box" x="332" y="172" width="112" height="52" rx="4"/>
+              <text class="dg-t" x="348" y="203">Grafana</text>
+              <path class="dg-line" pathLength="1" d="M156 198 H174 M308 198 H326"/>
+              <path class="dg-arrow" pathLength="1" d="M170 193 L178 198 L170 203 M322 193 L330 198 L322 203"/>
+              <rect class="dg-box" x="332" y="248" width="112" height="52" rx="4"/>
+              <text class="dg-t" x="348" y="279">Uptime Kuma</text>
+              <path class="dg-thin" d="M444 198 H456 V322 H134 V344 M444 274 H456"/>
+              <rect class="dg-key" x="36" y="344" width="196" height="52" rx="4"/>
+              <text class="dg-t" x="52" y="375">cloudflared</text>
+              <path class="dg-edge" d="M500 14 V426"/>
+              <text class="dg-s" x="512" y="40">Home router</text>
+              <text class="dg-s" x="512" y="58">no inbound ports</text>
+              <path class="dg-tunnel" pathLength="1" d="M232 370 H548"/>
+              <text class="dg-s" x="300" y="358">outbound tunnel</text>
+              <rect class="dg-box" x="548" y="236" width="160" height="84" rx="4"/>
+              <text class="dg-s" x="562" y="262">ssh.peterfarah.com</text>
+              <text class="dg-s" x="562" y="284">grafana.peterfarah.com</text>
+              <text class="dg-s" x="562" y="306">up.peterfarah.com</text>
+              <path class="dg-line" pathLength="1" d="M628 320 V336"/>
+              <rect class="dg-box" x="548" y="336" width="160" height="68" rx="4"/>
+              <text class="dg-t" x="564" y="364">Cloudflare</text>
+              <text class="dg-t" x="564" y="386">Zero Trust</text>
+            </svg>
+          </div>
+          <figcaption class="cap">The home server, redrawn from my original sketch.</figcaption>
+        </figure>
+        <div class="case-text">
+          <h3 id="case-server">If I do it twice, it’s a pipeline</h3>
+          <p class="desc">An Ubuntu VM that runs my Python services as managed systemd units, with monitoring designed in from the start.</p>
+          <dl class="facts">
+            <dt>Built</dt><dd>A YouTube pipeline from script to upload, a Python FTP server for media from my phone, and a custom Prometheus exporter.</dd>
+            <dt>Result</dt><dd>Services restart on failure, task metrics show up in Grafana, and SSH, Grafana and uptime pages are reached through Zero Trust.</dd>
+            <dt>Tools</dt><dd>Python, systemd, FFmpeg, Prometheus, Grafana, Uptime Kuma</dd>
+          </dl>
+          <div class="links">
+            <a href="blog.html#home-server">Read the write-up<span class="visually-hidden"> on the home server</span></a>
+          </div>
         </div>
       </article>
 
-      <div class="tile tile-hover project">
-        <h3>Client-Server Secure Connection</h3>
-        <p>Exchange of symmetric key with asymmetric keys for file transfer. Supports custom certificate exchange signed by a custom certificate authority.</p>
-        <a href="https://github.com/FarahPeter/Certificate" target="_blank" rel="noopener" aria-label="View Client-Server Secure Connection on GitHub">View on GitHub</a>
-        <div class="tech-tags">
-          <span class="tech-tag tag-python">Python</span>
-          <span class="tech-tag tag-network">TLS/PKI</span>
-          <span class="tech-tag tag-network">Cryptography</span>
+      <h3 class="minis-head">Smaller projects</h3>
+      <div class="minis">
+        <div class="mini">
+          <h4>Client-server secure connection</h4>
+          <p>Symmetric key exchange over asymmetric keys for file transfer, with certificates signed by a custom certificate authority.</p>
+          <p class="cap">Python, TLS and PKI, cryptography</p>
+          <a href="https://github.com/FarahPeter/Certificate" target="_blank" rel="noopener">Source on GitHub<span class="visually-hidden"> for the client-server secure connection</span></a>
+        </div>
+        <div class="mini">
+          <h4>Galois field calculator</h4>
+          <p>Instant results for non-trivial arithmetic in Galois fields, all the way up to GF(2<sup>571</sup>).</p>
+          <p class="cap">Python, cryptography</p>
+          <a href="https://github.com/FarahPeter/EECE455Project-3" target="_blank" rel="noopener">Source on GitHub<span class="visually-hidden"> for the Galois field calculator</span></a>
+        </div>
+        <div class="mini">
+          <h4>Network attacks, built and detected</h4>
+          <p>DNS spoofing, TCP SYN flooding and its detection, HTTP and TCP flow injection, and ICMP quench attacks on a local network, built to study protocol weaknesses.</p>
+          <p class="cap">Python, C, Scapy, raw sockets</p>
+        </div>
+        <div class="mini">
+          <h4>Network cell analyser for Android</h4>
+          <p>Shows the carrier name, network type, signal strength in dBm, SNR and frequency band.</p>
+          <p class="cap">Java, SQL, Android</p>
+          <a href="https://github.com/FarahPeter/NetworkAnalyzer" target="_blank" rel="noopener">Source on GitHub<span class="visually-hidden"> for the network cell analyser</span></a>
         </div>
       </div>
+    </section>
 
-      <div class="tile tile-hover project">
-        <h3>Galois Field Arithmetic Calculator</h3>
-        <p>Instant results for non-trivial arithmetic computations in Galois Fields reaching GF(2^571).</p>
-        <a href="https://github.com/FarahPeter/EECE455Project-3" target="_blank" rel="noopener" aria-label="View Galois Field Arithmetic Calculator on GitHub">View on GitHub</a>
-        <div class="tech-tags">
-          <span class="tech-tag tag-python">Python</span>
-          <span class="tech-tag tag-network">Cryptography</span>
+    <!-- ===== Experience and education ===== -->
+    <section class="wrap sec" id="experience" aria-labelledby="route-title">
+      <h2 class="h2" id="route-title">Experience and education</h2>
+      <p class="intro">Seven stops, from Beirut to Paris and back.</p>
+      <ol class="route">
+        <li class="hop">
+          <div class="hop-when"><span class="hop-n" aria-hidden="true">1</span><span class="hop-dates"><b>Oct 2018 – Dec 2022</b><span class="cap">Beirut</span></span></div>
+          <div class="hop-body">
+            <h3>American University of Beirut</h3>
+            <p class="org">Bachelor of Engineering, Computer and Communication Engineering</p>
+            <p>Dean’s Honor List. Core coursework in cryptography, network security and internet security.</p>
+          </div>
+        </li>
+        <li class="hop">
+          <div class="hop-when"><span class="hop-n" aria-hidden="true">2</span><span class="hop-dates"><b>Jun 2022 – Dec 2022</b><span class="cap">Beirut</span></span></div>
+          <div class="hop-body">
+            <h3>Cyber Threat Intelligence Officer Intern</h3>
+            <p class="org">POTECH</p>
+            <ul>
+              <li>Developed Python scripts, under NDA, to automate reconnaissance through web scraping.</li>
+              <li>Orchestrated takedown operations through APIs and web bots.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="hop">
+          <div class="hop-when"><span class="hop-n" aria-hidden="true">3</span><span class="hop-dates"><b>Mar 2023 – Aug 2023</b><span class="cap">Verdun, Lebanon</span></span></div>
+          <div class="hop-body">
+            <h3>Cybersecurity and Network Engineer</h3>
+            <p class="org">Dar</p>
+            <ul>
+              <li>Deployed hardened configurations across more than 100 access-layer Cisco switches.</li>
+              <li>Maintained and automated FortiGate firewall and proxy operations.</li>
+              <li>Managed and patched vulnerabilities found by Nexpose.</li>
+              <li>Planned the migration of VPN connections to secure cipher suites.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="hop">
+          <div class="hop-when"><span class="hop-n" aria-hidden="true">4</span><span class="hop-dates"><b>Sep 2023 – Dec 2025</b><span class="cap">Palaiseau, France</span></span></div>
+          <div class="hop-body">
+            <h3>Institut Polytechnique de Paris</h3>
+            <p class="org">Master of Computer Science, Cybersecurity</p>
+            <p>Graduated with highest distinction in M2. Secure protocols, modern networking, network security, security-oriented programming and advanced network filtering.</p>
+          </div>
+        </li>
+        <li class="hop">
+          <div class="hop-when"><span class="hop-n" aria-hidden="true">5</span><span class="hop-dates"><b>Apr 2024 – Jul 2024</b><span class="cap">Paris</span></span></div>
+          <div class="hop-body">
+            <h3>SOC R&amp;D Intern</h3>
+            <p class="org">Exeo</p>
+            <ul>
+              <li>Connected Bitdefender to Grafana through Python and SQL to visualise security posture.</li>
+              <li>Gave clients full visibility of their networks by integrating Grafana, Prometheus, SNMP devices (Cisco, FortiGate) and other APIs.</li>
+              <li>Automated alert handling and ticket creation in Autotask with Python webhooks.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="hop">
+          <div class="hop-when"><span class="hop-n" aria-hidden="true">6</span><span class="hop-dates"><b>Sep 2024 – Oct 2025</b><span class="cap">Évry and Palaiseau</span></span></div>
+          <div class="hop-body">
+            <h3>Network Security Researcher</h3>
+            <p class="org">Institut Polytechnique de Paris and Télécom SudParis</p>
+            <ul>
+              <li>Investigated how routers protect TCP against fairness attacks, through seven AQM algorithms: CoDel, FQ-CoDel, Cake, PIE, RED, FIFO and FQ.</li>
+              <li>Built a testbed in C to measure bottleneck bitrates, verify bottleneck types and capture RTT traces from UDP traffic.</li>
+              <li>Built a two-stage Python classifier using Dynamic Time Warping that identifies the active AQM on real networks. <a href="blog.html#aqm-research">Read the AQM write-up</a></li>
+            </ul>
+          </div>
+        </li>
+        <li class="hop now">
+          <div class="hop-when"><span class="hop-n" aria-hidden="true">7</span><span class="hop-dates"><b>Mar 2026 – now</b><span class="cap">Beirut</span></span></div>
+          <div class="hop-body">
+            <h3>Infrastructure Automation Engineer</h3>
+            <p class="org">Murex</p>
+            <ul>
+              <li>Automating infrastructure delivery with Ansible, Jenkins and Git.</li>
+              <li>Building CI/CD pipelines and Kubernetes deployment workflows.</li>
+              <li>Provisioning Azure infrastructure with Terraform, backed by remote state.</li>
+              <li>Upgraded the Jenkins toolchain with Helm charts, Kubernetes orchestration and Docker-based deployments.</li>
+            </ul>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ===== Tools ===== -->
+    <section class="wrap sec" id="skills" aria-labelledby="tools-title">
+      <h2 class="h2" id="tools-title">Tools I use</h2>
+      <div class="tools">
+        <div>
+          <h3>Automation and DevOps</h3>
+          <ul><li>Ansible</li><li>Jenkins</li><li>Kubernetes</li><li>Terraform</li><li>Docker</li><li>Prometheus and Grafana</li><li>Cloudflare Zero Trust</li><li>systemd</li><li>API integration</li></ul>
+        </div>
+        <div>
+          <h3>Networking</h3>
+          <ul><li>Cisco routing and switching</li><li>Fortinet FortiGate</li><li>FortiSwitch</li><li>MikroTik</li></ul>
+        </div>
+        <div>
+          <h3>Security</h3>
+          <ul><li>Wireshark</li><li>Nmap</li><li>Burp Suite</li><li>Nexpose</li><li>Bitdefender</li></ul>
+        </div>
+        <div>
+          <h3>Programming</h3>
+          <ul><li>Python</li><li>C</li><li>Linux</li><li>Git</li></ul>
         </div>
       </div>
+      <p class="languages">Arabic is my native language, and I work fluently in English and French.</p>
+    </section>
 
-      <div class="tile tile-hover project">
-        <h3>Network Attack Implementation &amp; Detection</h3>
-        <p>Developed multiple tools including DNS spoofing, TCP SYN flooding/detection, HTTP/TCP flow injection, and ICMP quench local network attacks to study protocol weaknesses.</p>
-        <div class="tech-tags tags-bottom">
-          <span class="tech-tag tag-python">Python</span>
-          <span class="tech-tag tag-c">C</span>
-          <span class="tech-tag tag-network">Scapy</span>
-          <span class="tech-tag tag-network">Raw Sockets</span>
+    <!-- ===== Along the way ===== -->
+    <section class="sec" id="along-the-way" aria-labelledby="strip-title">
+      <div class="wrap strip-head">
+        <div>
+          <h2 class="h2" id="strip-title">Along the way</h2>
+          <p class="intro">Two years in France and the trips around them. The full story, with the route and more photos, is on the Journey page.</p>
         </div>
+        <a class="btn btn-ghost" href="journey.html">Open the Journey</a>
       </div>
+      <div class="strip" tabindex="0" role="region" aria-label="Photos from the journey, scroll sideways for more">
+        <figure class="print portrait" data-develop><img src="Files/images/journey/web/01-arrival-900.jpg" width="900" height="1200" loading="lazy" decoding="async" alt="Peter Farah beside the Institut Polytechnique de Paris sign, French and EU flags overhead"><figcaption><b>Palaiseau, November 2023</b>A sign, two flags, and a master’s that hadn’t started being hard yet.</figcaption></figure>
+        <figure class="print portrait" data-develop><img src="Files/images/journey/web/03-beirut-home-900.jpg" width="900" height="1200" loading="lazy" decoding="async" alt="Peter Farah on a palm-lined campus walkway in Beirut"><figcaption><b>Beirut, December 2023</b>Home for two weeks in the middle of it. It’s a long way back for a winter break.</figcaption></figure>
+        <figure class="print landscape" data-develop><img src="Files/images/journey/web/04-plateau-900.jpg" width="900" height="675" loading="lazy" decoding="async" alt="A snow-covered roundabout and a lone bus shelter on the Saclay plateau"><figcaption><b>Saclay plateau, January 2024</b>Winter on the plateau. The commute didn’t care, and neither did the deadlines.</figcaption></figure>
+        <figure class="print landscape" data-develop><img src="Files/images/journey/web/05-platform-900.jpg" width="900" height="675" loading="lazy" decoding="async" alt="A suitcase on an empty, rain-slicked railway platform at night"><figcaption><b>18 April 2024, 04:51</b>A platform, a suitcase, and nobody. Some mornings start before the trains do.</figcaption></figure>
+        <figure class="print portrait" data-develop><img src="Files/images/journey/web/09-paris-night-900.jpg" width="900" height="1200" loading="lazy" decoding="async" style="object-position: 50% 36%" alt="The Eiffel Tower lit at night, its beacon sweeping the sky above a crowded crossing"><figcaption><b>Place de la Concorde, May 2025</b>Eleven minutes to midnight. The city does this every hour and it still works on me.</figcaption></figure>
+        <figure class="print landscape" data-develop><img src="Files/images/journey/web/11-rome-900.jpg" width="900" height="675" loading="lazy" decoding="async" alt="Saint Peter’s Basilica rising above Roman rooftops"><figcaption><b>Rome, August 2025</b>Two thousand years of infrastructure, still serving traffic.</figcaption></figure>
+        <figure class="print portrait" data-develop><img src="Files/images/journey/web/12-zandvoort-900.jpg" width="900" height="1200" loading="lazy" decoding="async" alt="Two Formula 1 cars sweeping through a banked corner at Circuit Zandvoort"><figcaption><b>Zandvoort, August 2025</b>The only queue I’ve ever enjoyed watching.</figcaption></figure>
+        <figure class="print landscape" data-develop><img src="Files/images/journey/web/13-murex-900.jpg" width="900" height="675" loading="lazy" decoding="async" alt="A tiered cake marking forty years of Murex, 1986 to 2026, at the Beirut Center Jamboree"><figcaption><b>Beirut, July 2026</b>Forty years of Murex, and I got back in time for the cake.</figcaption></figure>
+      </div>
+    </section>
 
-      <div class="tile tile-hover project">
-        <h3>Network Cell Analyzer for Android</h3>
-        <p>Displays carrier name, network types, dBm, SNR, and frequency band. Built with Java and SQL.</p>
-        <a href="https://github.com/FarahPeter/NetworkAnalyzer" target="_blank" rel="noopener" aria-label="View Network Cell Analyzer for Android on GitHub">View on GitHub</a>
-        <div class="tech-tags">
-          <span class="tech-tag tag-java">Java</span>
-          <span class="tech-tag tag-sql">SQL</span>
-          <span class="tech-tag tag-java">Android</span>
+    <!-- ===== Certificates and honors ===== -->
+    <section class="wrap sec" id="certificates" aria-labelledby="honors-title" style="padding-bottom: clamp(88px, 9vw, 132px)">
+      <h2 class="h2" id="honors-title">Certificates and honors</h2>
+      <ul class="creds">
+        <li><span class="what">Graduated with highest distinction<span class="who">Institut Polytechnique de Paris, M2</span></span><span class="when">2025</span></li>
+        <li><span class="what">Dean’s Honor List<span class="who">American University of Beirut</span></span></li>
+        <li><span class="what">Bitdefender Certified MSP Technical Specialist and Technical Solutions Professional<span class="who">Bitdefender</span></span><span class="when">July 2024</span></li>
+        <li><span class="what">Security-Driven Networking training<span class="who">Fortinet</span></span></li>
+        <li><span class="what">IELTS, CEFR level C1</span><span class="when">November 2022</span></li>
+      </ul>
+    </section>
+
+    <!-- ===== Contact ===== -->
+    <section class="band contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact-inner">
+        <div>
+          <h2 id="contact-title">Write to me</h2>
+          <p>I’m glad to talk about infrastructure automation, network engineering and security. Email is the fastest way to reach me.</p>
+          <div class="contact-row">
+            <a class="email" href="mailto:peter@peterfarah.com">peter@peterfarah.com</a>
+            <button type="button" class="copy" id="copy-email" data-email="peter@peterfarah.com">Copy address</button>
+            <span class="visually-hidden" id="copy-status" role="status" aria-live="polite"></span>
+          </div>
         </div>
+        <ul class="contact-links">
+          <li><a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" target="_blank" rel="noopener">Download my CV (PDF)</a></li>
+          <li><a href="https://www.linkedin.com/in/peter-farah-i" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://github.com/FarahPeter" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
       </div>
-
-    </div>
-  </section>
-
-  <!-- ===== EXPERIENCE & EDUCATION ===== -->
-  <section class="reveal" id="experience">
-    <div class="section-head">
-      <span class="head-num" aria-hidden="true">03</span>
-      <span class="kicker">Career</span>
-      <h2 class="section-title">Experience &amp; <span class="grad">Education</span></h2>
-    </div>
-
-    <div class="xp-list">
-
-      <div class="xp-row xp-current">
-        <div class="xp-rail"><span class="xp-date">Mar 2026 – Present</span><span class="xp-place">Beirut, Lebanon</span></div>
-        <div class="tile tile-hover xp-card">
-          <span class="card-badge badge-exp">Experience</span>
-          <h3><span class="xp-role">Infrastructure Automation Engineer</span> <span class="xp-org">Murex</span></h3>
-          <ul role="list">
-            <li>Automating infrastructure delivery with Ansible, Jenkins, and Git.</li>
-            <li>Building CI/CD pipelines and Kubernetes-based deployment workflows.</li>
-            <li>Provisioning Azure infrastructure with Terraform, backed by remote TF state.</li>
-            <li>Upgraded the Jenkins toolchain with Helm charts, Kubernetes orchestration, and Docker-based deployments.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="xp-row">
-        <div class="xp-rail"><span class="xp-date">Sep 2023 – Dec 2025</span><span class="xp-place">France</span></div>
-        <div class="tile tile-hover xp-card">
-          <span class="card-badge badge-edu">Education</span>
-          <h3><span class="xp-role">Institut Polytechnique de Paris</span></h3>
-          <p class="text-muted">Master of Computer Science, Cybersecurity</p>
-          <p>Graduated with highest distinction in M2. Focused on secure protocols, modern networking, network security, security-oriented programming, and advanced network filtering.</p>
-        </div>
-      </div>
-
-      <div class="xp-row">
-        <div class="xp-rail"><span class="xp-date">Sep 2024 – Oct 2025</span><span class="xp-place">Évry &amp; Palaiseau, France</span></div>
-        <div class="tile tile-hover xp-card">
-          <span class="card-badge badge-exp">Experience</span>
-          <h3><span class="xp-role">Network Security Researcher</span> <span class="xp-org">Polytechnique &amp; Télécom SudParis</span></h3>
-          <ul role="list">
-            <li><strong>Research Focus:</strong> Investigating protection mechanisms in routers against fairness attacks in TCP, focusing on Active Queue Management (AQM) algorithms: CoDel, FQ-CoDel, Cake, PIE, RED, FIFO, and FQ.</li>
-            <li><strong>Architecture:</strong> Developed a testbed utilising custom C code to measure bottleneck bitrates, verify bottleneck types, and generate UDP traffic to capture RTT traces.</li>
-            <li><strong>Classification:</strong> Built a Python-based two-stage classifier using Dynamic Time Warping (DTW) to identify active AQM algorithms in real-world networks with high accuracy.</li>
-            <li><a href="blog.html#aqm-research">Read the full AQM Research Write-up →</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="xp-row">
-        <div class="xp-rail"><span class="xp-date">Apr 2024 – Jul 2024</span><span class="xp-place">Paris, France</span></div>
-        <div class="tile tile-hover xp-card">
-          <span class="card-badge badge-exp">Experience</span>
-          <h3><span class="xp-role">SOC R&amp;D Intern</span> <span class="xp-org">Exeo</span></h3>
-          <ul role="list">
-            <li>Integrated Bitdefender and Grafana via Python and SQL for security posture visualisation.</li>
-            <li>Developed full vertical integration of Grafana, Prometheus, SNMP devices (Cisco/Fortigate), and various APIs to provide clients with full visibility over their network.</li>
-            <li>Automated alert management and ticket creation via Python webhooks into Autotask.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="xp-row">
-        <div class="xp-rail"><span class="xp-date">Mar 2023 – Aug 2023</span><span class="xp-place">Verdun, Lebanon</span></div>
-        <div class="tile tile-hover xp-card">
-          <span class="card-badge badge-exp">Experience</span>
-          <h3><span class="xp-role">Cybersecurity and Network Engineer</span> <span class="xp-org">Dar</span></h3>
-          <ul role="list">
-            <li>Managed and deployed hardened configurations across 100+ access layer Cisco switches.</li>
-            <li>Maintained and automated Fortigate firewall and proxy operations to enhance security.</li>
-            <li>Managed and patched vulnerabilities generated by Nexpose to protect the network infrastructure.</li>
-            <li>Developed a migration plan to secure cipher suites for VPN connections.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="xp-row">
-        <div class="xp-rail"><span class="xp-date">Oct 2018 – Dec 2022</span><span class="xp-place">Beirut, Lebanon</span></div>
-        <div class="tile tile-hover xp-card">
-          <span class="card-badge badge-edu">Education</span>
-          <h3><span class="xp-role">American University of Beirut</span></h3>
-          <p class="text-muted">Bachelor of Engineering (BE)</p>
-          <p>Dean's Honor List. Core coursework in cryptography, network security, and internet security.</p>
-        </div>
-      </div>
-
-      <div class="xp-row">
-        <div class="xp-rail"><span class="xp-date">Jun 2022 – Dec 2022</span><span class="xp-place">Beirut, Lebanon</span></div>
-        <div class="tile tile-hover xp-card">
-          <span class="card-badge badge-exp">Experience</span>
-          <h3><span class="xp-role">Cyber Threat Intelligence Officer Intern</span> <span class="xp-org">POTECH</span></h3>
-          <ul role="list">
-            <li>Developed Python scripts (under NDA) to automate reconnaissance through web scraping.</li>
-            <li>Orchestrated takedown operations via interactions with APIs and web bots.</li>
-          </ul>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ===== SKILLS ===== -->
-  <section class="reveal" id="skills">
-    <div class="section-head">
-      <span class="head-num" aria-hidden="true">04</span>
-      <span class="kicker">Toolbox</span>
-      <h2 class="section-title">Skills &amp; <span class="grad">Tooling</span></h2>
-    </div>
-
-    <div class="skills-grid">
-
-      <div class="tile tile-hover skills-container s2">
-        <span class="skills-category">Software &amp; Automation</span>
-        <div class="tech-tags">
-          <span class="tech-tag tag-python">Python</span>
-          <span class="tech-tag tag-c">C</span>
-          <span class="tech-tag tag-linux">Linux</span>
-          <span class="tech-tag tag-cloud">Git</span>
-        </div>
-      </div>
-
-      <div class="tile tile-hover skills-container s2">
-        <span class="skills-category">Cybersecurity</span>
-        <div class="tech-tags">
-          <span class="tech-tag tag-network">Wireshark</span>
-          <span class="tech-tag tag-network">Nmap</span>
-          <span class="tech-tag tag-network">Burp Suite</span>
-          <span class="tech-tag tag-network">Nexpose</span>
-          <span class="tech-tag tag-network">Bitdefender</span>
-        </div>
-      </div>
-
-      <div class="tile tile-hover skills-container s2">
-        <span class="skills-category">Networking</span>
-        <div class="tech-tags">
-          <span class="tech-tag tag-network">Cisco Routing/Switching</span>
-          <span class="tech-tag tag-network">MikroTik</span>
-          <span class="tech-tag tag-network">Fortinet FortiGate</span>
-          <span class="tech-tag tag-network">FortiSwitch</span>
-        </div>
-      </div>
-
-      <div class="tile tile-hover skills-container s3">
-        <span class="skills-category">DevOps</span>
-        <div class="tech-tags">
-          <span class="tech-tag tag-cloud">Ansible</span>
-          <span class="tech-tag tag-cloud">Jenkins</span>
-          <span class="tech-tag tag-cloud">Kubernetes</span>
-          <span class="tech-tag tag-cloud">Terraform</span>
-          <span class="tech-tag tag-cloud">Docker</span>
-          <span class="tech-tag tag-cloud">Grafana</span>
-          <span class="tech-tag tag-cloud">Prometheus</span>
-          <span class="tech-tag tag-cloud">Cloudflare Zero Trust</span>
-          <span class="tech-tag tag-linux">Systemd</span>
-          <span class="tech-tag tag-api">API Integration</span>
-        </div>
-      </div>
-
-      <div class="tile tile-hover skills-container s3">
-        <span class="skills-category">Languages</span>
-        <div class="tech-tags">
-          <span class="tech-tag">English (Fluent)</span>
-          <span class="tech-tag">French (Fluent)</span>
-          <span class="tech-tag">Arabic (Native)</span>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ===== CERTIFICATES ===== -->
-  <section class="reveal" id="certificates">
-    <div class="section-head">
-      <span class="head-num" aria-hidden="true">05</span>
-      <span class="kicker">Credentials</span>
-      <h2 class="section-title">Certificates &amp; <span class="grad">Honors</span></h2>
-    </div>
-    <ul class="cert-list" role="list">
-      <li class="tile"><span class="cert-ico" aria-hidden="true"></span><strong>Institut Polytechnique de Paris:</strong> Graduated with highest distinction</li>
-      <li class="tile"><span class="cert-ico" aria-hidden="true"></span><strong>American University of Beirut:</strong> Dean's Honor List</li>
-      <li class="tile"><span class="cert-ico" aria-hidden="true"></span><strong>Bitdefender Certified:</strong> MSP Technical Specialist, Technical Solutions Professional (July 2024)</li>
-      <li class="tile"><span class="cert-ico" aria-hidden="true"></span><strong>Fortinet:</strong> Security-Driven Networking training</li>
-      <li class="tile"><span class="cert-ico" aria-hidden="true"></span><strong>IELTS:</strong> CEFR level C1 (Nov 2022)</li>
-    </ul>
-  </section>
-
-  <!-- ===== CONTACT ===== -->
-  <section class="reveal" id="contact">
-    <div class="section-head">
-      <span class="head-num" aria-hidden="true">06</span>
-      <span class="kicker">Contact</span>
-      <h2 class="section-title">Get in <span class="grad">touch</span></h2>
-    </div>
-    <div class="tile tile-pad-lg">
-      <p style="margin-bottom:0;">
-        Open to conversations about infrastructure automation, network engineering, and security. Email is the fastest way to reach me, and my CV is linked below.
-      </p>
-      <div class="btn-group">
-        <a href="mailto:peter@peterfarah.com" class="btn btn-primary">Email Me</a>
-        <a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" class="btn" target="_blank" rel="noopener">Download CV</a>
-        <a href="https://www.linkedin.com/in/peter-farah-i" class="btn" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://github.com/FarahPeter" class="btn" target="_blank" rel="noopener">GitHub</a>
-        <button type="button" class="copy-email-btn" id="copy-email-btn" aria-label="Copy email address">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-          Copy Email
-        </button>
-      </div>
-    </div>
-  </section>
+    </section>
 
   </main>
 
-  <footer>
-    <div class="footer-links" role="navigation" aria-label="Footer">
-      <a href="index.html" aria-current="page">Home</a>
-      <a href="journey.html">Journey</a>
-      <a href="blog.html">Research</a>
-      <a href="fun.html">Hub</a>
-      <a href="server.html">Server</a>
-      <a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" target="_blank" rel="noopener">CV</a>
-      <a href="https://www.linkedin.com/in/peter-farah-i" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="https://github.com/FarahPeter" target="_blank" rel="noopener">GitHub</a>
-      <a href="privacy.html">Privacy</a>
+  <footer class="site-foot joined">
+    <div class="wrap foot-inner">
+      <nav class="footer-links" aria-label="Footer">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="journey.html">Journey</a>
+        <a href="blog.html">Research</a>
+        <a href="fun.html">Hub</a>
+        <a href="server.html">Homelab</a>
+        <a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" target="_blank" rel="noopener">CV</a>
+        <a href="https://www.linkedin.com/in/peter-farah-i" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/FarahPeter" target="_blank" rel="noopener">GitHub</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+      <p class="foot-note">© 2026 Peter Farah. Hand-built with HTML, CSS and JavaScript.</p>
     </div>
-    <p>&copy; 2026 Peter Farah &middot; <a href="mailto:peter@peterfarah.com">peter@peterfarah.com</a> &middot; Hand-built with HTML, CSS and JavaScript.</p>
   </footer>
 
-  <!-- Back to Top -->
-  <button type="button" id="back-to-top" aria-label="Back to top">
-    <svg viewBox="0 0 24 24"><path d="M12 4l-8 8h6v8h4v-8h6z"/></svg>
-  </button>
-
-  <!-- Copy Toast -->
-  <div id="copy-toast" role="status" aria-live="polite">✓ peter@peterfarah.com copied</div>
-
-  <!-- Command Palette -->
-  <div id="cmd-backdrop" aria-hidden="true"></div>
-  <div id="cmd-palette" role="dialog" aria-label="Command palette" aria-modal="true">
-    <div id="cmd-input-wrap">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-      <input id="cmd-input" type="text" placeholder="Search or jump to..." autocomplete="off" spellcheck="false" role="combobox" aria-label="Search pages and sections" aria-autocomplete="list" aria-controls="cmd-results" aria-expanded="false">
+  <div class="menu-sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="menu-head">
+      <a class="wordmark" href="index.html">Peter Farah</a>
+      <button type="button" class="menu-btn" id="menu-close" style="display:inline-flex">
+        <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Close
+      </button>
     </div>
-    <div id="cmd-results" role="listbox" aria-label="Results"></div>
-    <div id="cmd-footer">
-      <span class="cmd-hint"><kbd>↑↓</kbd> navigate</span>
-      <span class="cmd-hint"><kbd>↵</kbd> open</span>
-      <span class="cmd-hint"><kbd>Esc</kbd> close</span>
+    <div class="menu-body">
+      <ul class="menu-list">
+        <li><a href="index.html#projects"><span class="t">Work</span><span class="d">Projects, experience and contact</span></a></li>
+        <li><a href="blog.html"><span class="t">Research</span><span class="d">Three long write-ups</span></a></li>
+        <li><a href="journey.html"><span class="t">Journey</span><span class="d">Beirut to Paris and back</span></a></li>
+        <li><a href="server.html"><span class="t">Homelab</span><span class="d">Services I run at home</span></a></li>
+        <li><a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" target="_blank" rel="noopener"><span class="t">CV</span><span class="d">Download as a PDF</span></a></li>
+      </ul>
+      <div class="menu-theme">
+        <span>Theme</span>
+        <div class="theme-switch" role="group" aria-label="Colour theme">
+          <button type="button" data-theme-value="light" aria-pressed="true">Day</button>
+          <button type="button" data-theme-value="dark" aria-pressed="false">Evening</button>
+        </div>
+      </div>
+    </div>
+    <div class="menu-foot">
+      <a href="mailto:peter@peterfarah.com">peter@peterfarah.com</a>
+      <div><a href="https://www.linkedin.com/in/peter-farah-i" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/FarahPeter" target="_blank" rel="noopener">GitHub</a></div>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="site.js"></script>
 </body>
 </html>

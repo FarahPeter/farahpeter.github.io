@@ -10,13 +10,13 @@ the regression checks. This file supplies additional project context.
 **Full motion is mandatory:** never introduce or re-enable reduced/low-motion
 modes, OS motion-preference gates, or animation suppression based on device
 capabilities, save-data, battery or inactivity. Keep Journey scrollytelling,
-backgrounds and interactions animated. Only an explicit new request from Peter
+the CoDel trace and the interactions animated. Only an explicit new request from Peter
 may change this policy; older audit recommendations do not override it. See
 `AGENTS.md` for legitimate fallbacks and the motion regression checks.
 
 **Background reading:**
 - `docs/PROJECT_CONTEXT.md` — what the project is, who it's for, the owner's factual bio, the design language, deployment, and what to ignore.
-- `docs/ARCHITECTURE.md` — file-by-file index, the `script.js` module map, the `styles.css` structure, and coding conventions.
+- `docs/ARCHITECTURE.md` — file-by-file index, the `site.js` module map, the `site.css` structure, and coding conventions.
 - `docs/IMPROVEMENT_PLAN.md` — the September 2026 audit: what was found, what was changed, and the decisions left to the owner.
 
 ---
@@ -25,32 +25,33 @@ may change this policy; older audit recommendations do not override it. See
 
 1. **Archived dirs — `Old/`, `Old2/`, `OLD3/`** are old snapshots. Not part of the live site, and **not in the repo** — they are gitignored and exist only on Peter's machine.
 2. **`FUN/`** holds standalone single-file browser tools. Only `FUN/AQMgame.html` is live and maintained (the "AQM Network Visualizer"); the rest are low-priority.
-3. **`server.py`, `serverV2.py`, `serverV3.py`** are Flask analytics apps that run on Peter's home server (never on GitHub Pages). **`serverV3.py` is live**: the `telemetry` module in `script.js` posts heartbeats and clicks to it via `https://hook.peterfarah.com`. `server.py` / `serverV2.py` are superseded. All three are kept on purpose — don't delete them — but they are **gitignored**, so they live on Peter's machine only and are never published to the public repo.
-4. **`server.html` ≠ `server*.py`.** `server.html` is a public "Service Access Panel" page; the `.py` files are the unrelated dormant backend.
+3. **`server.py`, `serverV2.py`, `serverV3.py`** are Flask analytics apps that run on Peter's home server (never on GitHub Pages). **`serverV3.py` is live**: the `telemetry` module in `site.js` (and in the legacy `script.js` that the AQM tool loads) posts heartbeats and clicks to it via `https://hook.peterfarah.com`. `server.py` / `serverV2.py` are superseded. All three are kept on purpose — don't delete them — but they are **gitignored**, so they live on Peter's machine only and are never published to the public repo.
+4. **`server.html` ≠ `server*.py`.** `server.html` is the public "Homelab" page (formerly the Service Access Panel); the `.py` files are the unrelated telemetry backend.
 5. **`llms.txt`** is a deliberate public-facing site feature (an AI-crawler easter-egg about the owner), not developer documentation.
-6. **Shared files hit every page.** `styles.css` and `script.js` are loaded site-wide, so a change there affects all pages.
-7. **Design tokens.** The look comes from the `:root` CSS variables in `styles.css` (liquid-glass, azure-blue, bento). Both dark (default) and light themes exist.
+6. **Shared files hit every page.** `site.css` and `site.js` are loaded by every root page, so a change there affects all of them. `styles.css` and `script.js` are the pre-Cedar design, kept unchanged only because `FUN/AQMgame.html` loads them.
+7. **Design tokens.** The look ("Cedar", December 2026) comes from the tokens in `site.css`: sage engineering-pad paper by day, cedar green by evening, brass for lines and marks; Zilla Slab for headings, Fira Sans for reading, Fira Code only in code. Two themes, Day (`light`) and Evening (`dark`); the first visit follows the system setting.
 8. **Commented-out blocks are often intentional** — several pages park features in comments.
 9. **No build step.** No bundler, framework, or package manager. Test by opening the HTML or running a simple static server.
 10. **The owner's bio is factual.** Don't invent skills, jobs, dates, or certs; use what's on the site / in `docs/PROJECT_CONTEXT.md`.
 
 ## Cross-references to keep in sync
-When a page or section is added or renamed: navbar + mobile-drawer links **and the
-footer link row** (every page carries the same set), the command-palette item
-list in `script.js` (`palette` module), and `sitemap.xml` — and bump that page's
-`<lastmod>` in `sitemap.xml` in the same commit as any content change.
+When a page or section is added or renamed: the nav links, the phone menu sheet
+(`#menu-sheet`) **and the footer link row** (every page carries the same set),
+and `sitemap.xml` — and bump that page's `<lastmod>` in `sitemap.xml` in the same
+commit as any content change.
 
 Every page also carries the same `<head>` boilerplate: the one-line boot script
-(theme + `html.js`), canonical/Open Graph/Twitter tags with a card from
-`Files/images/og/`, the icon set + `site.webmanifest`, and two font preloads.
-Copy an existing page's head when adding a new one.
+(theme + `html.js`), the two `theme-color` metas, canonical/Open Graph/Twitter
+tags with a card from `Files/images/og/`, the icon set + `site.webmanifest`, two
+font preloads and `site.css`. Copy an existing page's head when adding a new one.
 
 ---
 
 ## Repo at a glance
 ```
 index.html  journey.html  blog.html  fun.html  server.html  privacy.html  404.html   ← pages (root)
-styles.css  script.js                                     ← shared, site-wide
+site.css  site.js                                         ← shared by every root page (Cedar)
+styles.css  script.js                                     ← legacy, only for FUN/AQMgame.html
 Files/                                                     ← CV, images (+ og/ cards, icons/), fonts/
 FUN/AQMgame.html                                           ← live tool (rest of FUN/: standalone)
 sitemap.xml  robots.txt  llms.txt  CNAME  site.webmanifest ← SEO / config
@@ -63,6 +64,6 @@ Old/  Old2/  OLD3/                                         ← archived snapshot
 
 No build step. From the repo root: `python -m http.server 8873 --bind
 127.0.0.1` → http://127.0.0.1:8873/ (mirrors `.claude/launch.json`'s
-`static-site` config). JS syntax check: `node --check script.js`. A merge to
+`static-site` config). JS syntax check: `node --check site.js`. A merge to
 `main` deploys to production (GitHub Pages) — merging/pushing is the owner's
 call.

@@ -23,14 +23,14 @@ default branch publishes it live.
 
 - **Audience:** recruiters, hiring managers, and fellow engineers.
 - **Goal:** present Peter's experience, research, projects, and résumé in a
-  polished, performant, accessible way, with a distinctive "cyber / network
-  engineering" aesthetic.
+  polished, performant, accessible way: cozy and professional, with an
+  identity drawn from his own work rather than a template.
 - **Content pillars:**
-  1. **Profile** (`index.html`) — hero, career timeline, skills, projects, certificates.
-  2. **Research blog** (`blog.html`) — three long-form technical write-ups.
-  3. **Interactive Hub** (`fun.html`) — a grid of standalone in-browser tools/simulators.
-  4. **Service Access Panel** (`server.html`) — links to Peter's self-hosted services (behind Cloudflare Zero Trust).
-  5. **Journey** (`journey.html`) — immersive scroll-driven ("scrollytelling") introduction: Beirut → Paris → Beirut, research, homelab, automation.
+  1. **Profile** (`index.html`) — hero, selected work, experience and education, tools, journey photos, honors, contact.
+  2. **Research** (`blog.html`) — three long-form technical write-ups.
+  3. **Interactive Hub** (`fun.html`) — a filterable list of standalone in-browser tools/simulators.
+  4. **Homelab** (`server.html`) — Peter's self-hosted services (behind Cloudflare Zero Trust) with a live reachability check.
+  5. **Journey** (`journey.html`) — scroll-driven ("scrollytelling") story: Beirut → Paris → Beirut, research, homelab, automation.
 
 ---
 
@@ -58,17 +58,34 @@ certifications, or dates that aren't here or already on the site.**
 
 ## 4. Design language (the "look")
 
-Defined centrally in `styles.css` (`:root` tokens). The aesthetic is
-**"liquid glass · electric azure-blue · bento layouts."**
+Defined centrally in `site.css` (tokens at the top). The design is
+**"Cedar"** (December 2026): an engineer's notebook that is cozy without being
+cream-and-terracotta, and professional without being bland.
 
-- **Theme:** dark mode by default; a light theme is available via toggle (persisted in `localStorage` under key `pf-theme`).
-- **Canvas:** deep blue background (`--bg: #07112e`), glassmorphism surfaces, soft glows.
-- **Accents:** azure `#4d8dff`, cyan `#22d3ee`, indigo `#818cf8`.
-- **Fonts (Google Fonts):** Space Grotesk (display/headings), Inter (body), JetBrains Mono (code/labels).
-- **Signature interactions (all vanilla JS in `script.js`):** animated network-node canvas background, custom cursor glow + mouse trail, reveal-on-scroll, count-up hero stats, typing role effect, scrolling/​auto-hiding nav, command palette (⌘K / Ctrl-K), mobile drawer, copy-email toast, expandable blog cards.
+- **Themes:** Day (`light`) and Evening (`dark`), switched from the nav; the
+  first visit follows the system setting, and a choice is saved in
+  `localStorage` under `pf-theme`.
+- **Day:** sage engineering-pad paper `#E4E9DF` with a faint 24 px grid,
+  graphite text `#1D2521`, cedar `#1F3B30` for headings and actions.
+- **Evening:** cedar night `#16241E`, linen text `#ECE7D6`, lamp brass
+  `#E0A846` for actions.
+- **Brass** (`#C98F2E` by day) is for lines and marks: the trace, the current
+  career stop, the rule on index cards.
+- **Fonts (self-hosted, OFL):** Zilla Slab (headings, the name, ledes), Fira
+  Sans (reading and UI), Fira Code (code blocks only).
+- **Materials:** photo prints with a paper border and handwritten-style
+  captions, index cards with ruled lines, ink diagrams; one tinted shadow.
+- **Signature:** a brass CoDel delay trace across the home hero, drawn after
+  Peter's own testbed captures; it draws in once, then drifts.
+- **Motion:** the hero arrival, the trace, prints developing as they come into
+  view, the career route filling with the reader, the diagram drawing, and
+  Journey's pinned scenes. No cursor effects, typing, counters, glass or
+  palette.
+- **Language:** sentence case, no all-caps eyebrows, no middle-dot strings, no
+  arrows on links, numbering only for real sequences.
 
-Keep new work visually consistent with these tokens and patterns. Reuse the CSS
-variables instead of hard-coding colors.
+Keep new work consistent with these tokens and patterns. Reuse the tokens
+instead of hard-coding colours, and check both themes.
 
 **Owner requirement — full motion stays enabled.** Never restore reduced-motion
 or low-motion modes, motion-preference gates, or device/save-data/battery/idle
@@ -99,10 +116,11 @@ on GitHub Pages. All three are **kept on purpose** — do not delete them — an
   SQLite, and served a real-time dashboard (`serverV3.py` is the most evolved:
   Chart.js dashboard, Prometheus `/metrics`, Docker `/healthz`).
 - **`serverV3.py` is the live collector.** The site sends to it again: the
-  **telemetry** module in `script.js` POSTs `/heartbeat` (on load, every 10 s, on
+  **telemetry** module in `site.js` (and in the legacy `script.js` used by the
+  AQM tool) POSTs `/heartbeat` (on load, every 10 s, on
   tab-hide and on `pagehide`) and `/track-click`, to
-  `https://hook.peterfarah.com` — the same host `server.html` links to for the
-  admin dashboard. `server.py` and `serverV2.py` are superseded, not wired up.
+  `https://hook.peterfarah.com`, which also serves the admin dashboard.
+  `server.py` and `serverV2.py` are superseded, not wired up.
 - Capture only produces data while that origin is actually running behind
   Cloudflare. When it isn't, the collector returns 502 and the client fails
   silently — nothing on the site changes.
@@ -111,8 +129,8 @@ on GitHub Pages. All three are **kept on purpose** — do not delete them — an
 - What a heartbeat records: IP (via `CF-Connecting-IP`) plus GeoIP country/city/ISP,
   user-agent, page, referrer, screen, language, timezone, theme, scroll depth, load
   time, connection info, and `utm_source`; clicks record the link text and target.
-- **Naming caution:** `server.html` (a public "Service Access Panel" page) is
-  unrelated to `server*.py` (the dormant backend). Don't conflate them.
+- **Naming caution:** `server.html` (the public "Homelab" page) is unrelated to
+  `server*.py` (the telemetry backend). Don't conflate them.
 
 ---
 
@@ -126,7 +144,7 @@ modify** them unless specifically asked:
 - `Old/`
 - `Old2/`
 - `OLD3/` (a full older snapshot of the site, including its own stale `AGENTS.md` and `llms.txt`)
-- `FUN/` — **except `FUN/AQMgame.html`**, which is the live flagship "AQM Network Visualizer" (linked from the navbar, the projects/blog sections, and the command palette).
+- `FUN/` — **except `FUN/AQMgame.html`**, which is the live flagship "AQM Network Visualizer" (linked from the AQM case study, the AQM write-up and the Hub). It still loads the legacy `styles.css` and `script.js`, which is why those two files stay.
 
 `FUN/` otherwise holds an assortment of self-contained, single-file browser
 tools (subnet calc, JWT decoder, crypto playground, etc.). Several are surfaced
