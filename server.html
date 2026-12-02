@@ -3,348 +3,178 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#07112e">
-  <!-- Runs before first paint: restores the saved theme (no dark flash for light-theme
-       visitors) and marks the document as script-capable so reveal animations only
-       hide content when JavaScript is actually running. -->
-  <script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('pf-theme');if(t==='light'||t==='dark'){d.setAttribute('data-theme',t);}}catch(e){}})();</script>
-  <title>Peter Farah | Service Access Panel</title>
-  <meta name="description" content="Service Access Panel for Peter Farah's self-hosted applications, secured behind Cloudflare Zero Trust.">
+  <meta name="theme-color" content="#E4E9DF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16241E" media="(prefers-color-scheme: dark)">
+  <!-- Runs before first paint: applies the saved theme, or the system preference when
+       nothing is saved (no flash), and marks the document as script-capable. -->
+  <script>(function(){var d=document.documentElement,t=null;d.classList.add('js');try{t=localStorage.getItem('pf-theme');}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}d.setAttribute('data-theme',t);})();</script>
+  <title>Peter Farah | Homelab</title>
+  <meta name="description" content="The services Peter Farah runs at home, with a live reachability check, secured behind Cloudflare Zero Trust.">
   <link rel="canonical" href="https://peterfarah.com/server.html">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta property="og:site_name" content="Peter Farah">
   <meta property="og:locale" content="en_US">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://peterfarah.com/server.html">
-  <meta property="og:title" content="Peter Farah | Service Access Panel">
+  <meta property="og:title" content="Peter Farah | Homelab">
   <meta property="og:description" content="Live reachability for Peter Farah's self-hosted services, secured behind Cloudflare Zero Trust.">
   <meta property="og:image" content="https://peterfarah.com/Files/images/og/og-server.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Service Access Panel: self-hosted, zero trust">
+  <meta property="og:image:alt" content="Homelab: self-hosted services behind Cloudflare Zero Trust">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Peter Farah | Service Access Panel">
+  <meta name="twitter:title" content="Peter Farah | Homelab">
   <meta name="twitter:description" content="Live reachability for Peter Farah's self-hosted services, secured behind Cloudflare Zero Trust.">
   <meta name="twitter:image" content="https://peterfarah.com/Files/images/og/og-server.jpg">
   <link rel="icon" href="Files/images/favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2307112e'/><circle cx='16' cy='16' r='8' fill='none' stroke='%234d8dff' stroke-width='2.5'/><circle cx='16' cy='16' r='2.6' fill='%2322d3ee'/></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231F3B30'/><path d='M5 24H27' stroke='%23EEEADC' stroke-width='1.5'/><path d='M7 24Q16 2 25 24' fill='none' stroke='%23E0A846' stroke-width='3' stroke-linecap='round'/></svg>">
   <link rel="apple-touch-icon" href="Files/images/icons/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preload" href="Files/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="Files/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <style>
-    /* ── server.html page-specific polish ── */
-
-    /* Service button row: name left, host mono/muted right, then ↗ arrow */
-    .btn.svc {
-      display: flex;        /* override inline-flex so it stretches full width */
-      width: 100%;
-      box-sizing: border-box;
-    }
-    .svc-name {
-      flex: 1;
-      font-weight: 500;
-      color: var(--ink);
-    }
-    .svc-host {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--muted);
-      letter-spacing: 0.02em;
-      margin-right: 8px;   /* gap before the ↗ pseudo */
-      align-self: center;
-      /* sit between svc-name (natural order 0→1) and ::before (order 2) */
-      order: 1;
-    }
-
-    /* Minor panel polish: center the status console header */
-    .server-panel .section-head {
-      padding-bottom: 6px;
-    }
-    /* symmetric rule under the centered heading (global one fades left→right) */
-    .server-panel .section-head::after {
-      background: linear-gradient(90deg, transparent, var(--accent-line) 30%, var(--accent-line) 70%, transparent);
-    }
-    .server-panel .status-line {
-      margin-top: 4px;
-    }
-
-    /* ── Live reachability probe (svcStatus module in script.js) ── */
-
-    /* Summary strip: one dot + one line, sitting under the Zero Trust note. */
-    .svc-probe { margin: -18px 0 26px; }
-    .svc-probe-line {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      /* deliberately no flex-wrap: the dot must stay beside the text and let the
-         text box wrap on its own, the way .status-line above it already does. */
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin: 0 0 12px;
-      text-align: center;
-    }
-    .svc-probe-dot {
-      width: 9px; height: 9px;
-      border-radius: 50%;
-      flex: none;
-      background: var(--faint);
-      transition: background .3s, box-shadow .3s;
-    }
-    .svc-probe-dot[data-state="busy"]    { background: var(--accent-bright); animation: pulse-dot 1s ease-in-out infinite; }
-    .svc-probe-dot[data-state="live"]    { background: var(--accent-2);  box-shadow: 0 0 10px var(--accent-glow); }
-    .svc-probe-dot[data-state="partial"] { background: #f5b544;          box-shadow: 0 0 10px rgba(245, 181, 68, 0.45); }
-    .svc-probe-dot[data-state="down"]    { background: #ff6b6b;          box-shadow: 0 0 10px rgba(255, 107, 107, 0.45); }
-
-    .svc-probe-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .svc-recheck {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent-bright);
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-line);
-      border-radius: 999px;
-      padding: 5px 14px;
-      cursor: pointer;
-      transition: background .25s, color .25s, opacity .25s;
-    }
-    .svc-recheck:hover:not(:disabled) { background: var(--accent); color: #fff; }
-    .svc-recheck:disabled { opacity: 0.55; cursor: default; }
-
-    /* Per-service badge: appended into each .btn.svc by the module.
-       order:1 puts it in the same band as .svc-host, and because it is last in
-       the DOM it lands after the host but before the ::before arrow (order:2). */
-    .svc-stat {
-      order: 1;
-      align-self: center;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex: none;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.02em;
-      color: var(--muted);
-      margin-right: 10px;
-      white-space: nowrap;
-    }
-    .svc-dot {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      flex: none;
-      background: var(--faint);
-      transition: background .3s, box-shadow .3s;
-    }
-    .svc-stat[data-state="busy"]  .svc-dot { background: var(--accent-bright); animation: pulse-dot 1s ease-in-out infinite; }
-    .svc-stat[data-state="ok"]    .svc-dot { background: var(--accent-2); box-shadow: 0 0 8px var(--accent-glow); }
-    .svc-stat[data-state="reach"] .svc-dot { background: var(--accent);   box-shadow: 0 0 8px var(--accent-glow); }
-    .svc-stat[data-state="fail"]  .svc-dot { background: #ff6b6b; }
-    .svc-stat[data-state="fail"]           { color: #ff9c9c; }
-
-    /* The alert reds and ambers above are tuned for the dark canvas; on the light
-       theme they wash out to nearly invisible against a near-white surface. */
-    [data-theme="light"] .svc-probe-dot[data-state="partial"] { background: #c77700; box-shadow: 0 0 10px rgba(199, 119, 0, 0.35); }
-    [data-theme="light"] .svc-probe-dot[data-state="down"]    { background: #c0392b; box-shadow: 0 0 10px rgba(192, 57, 43, 0.35); }
-    [data-theme="light"] .svc-stat[data-state="fail"] .svc-dot { background: #c0392b; }
-    [data-theme="light"] .svc-stat[data-state="fail"]          { color: #a53023; }
-
-    /* The honest footnote about what a cross-origin probe can and cannot prove. */
-    .svc-probe-foot {
-      max-width: 52ch;
-      margin: 22px auto 0;
-      font-size: 0.8rem;
-      line-height: 1.65;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    /* The service rows are already tight on small screens; the host is the part
-       that can go, since the badge next to it is the new information. */
-    @media (max-width: 560px) {
-      .svc-host { display: none; }
-      .svc-stat { margin-right: 8px; }
-    }
-  </style>
+  <link rel="preload" href="Files/fonts/zilla-slab-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="Files/fonts/fira-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Background + Cursor -->
-  <div id="bg-aurora"><span class="orb"></span><span class="orb2"></span></div>
-  <canvas id="net-canvas"></canvas>
-  <canvas id="mouse-trail"></canvas>
-  <div id="cursor-dot"></div>
-
-  <!-- Scroll Progress -->
-  <div id="vertical-scroll-track"><div id="vertical-scroll-progress"></div></div>
-
-  <!-- ===== NAVIGATION ===== -->
-  <nav aria-label="Main navigation">
-    <a href="index.html" class="nav-logo">Peter Farah</a>
-
-    <div class="nav-right">
+  <header class="site-head">
+    <nav class="site-nav wrap" aria-label="Main navigation">
+      <a class="wordmark" href="index.html">Peter Farah</a>
       <ul class="nav-links">
-        <li><a href="index.html" class="nav-highlight">Home</a></li>
-        <li><a href="journey.html" class="nav-highlight">Journey</a></li>
-        <li><a href="blog.html" class="nav-highlight">Research</a></li>
-        <li><a href="server.html" class="nav-highlight" aria-current="page">Server</a></li>
-        <li><a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" class="nav-highlight" target="_blank" rel="noopener">CV</a></li>
+        <li><a href="index.html#projects">Work</a></li>
+        <li><a href="blog.html">Research</a></li>
+        <li><a href="journey.html">Journey</a></li>
+        <li><a href="server.html" aria-current="page">Homelab</a></li>
+        <li><a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" target="_blank" rel="noopener">CV (PDF)</a></li>
       </ul>
-
-      <button type="button" class="cmd-trigger-hint" id="cmd-trigger" aria-label="Open command palette">
-        <kbd>⌘K</kbd> Search
+      <div class="theme-switch" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-value="light" aria-pressed="true">Day</button>
+        <button type="button" data-theme-value="dark" aria-pressed="false">Evening</button>
+      </div>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu-sheet">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Menu
       </button>
-
-      <button type="button" id="theme-toggle" aria-label="Toggle theme" style="position:relative;">
-        <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-        </svg>
-        <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-      </button>
-
-      <button type="button" class="menu-toggle" id="mobile-menu-btn" aria-label="Open navigation" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Mobile Drawer Overlay -->
-  <div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
-
-  <!-- Mobile Drawer -->
-  <aside class="nav-drawer" id="nav-drawer" aria-label="Mobile navigation">
-    <div class="nav-drawer-header">
-      <span class="nav-logo">Server</span>
-      <button type="button" class="nav-drawer-close" id="drawer-close" aria-label="Close navigation">✕</button>
-    </div>
-    <a href="index.html" class="nav-highlight">Home / Profile</a>
-    <a href="journey.html" class="nav-highlight">Journey</a>
-    <a href="blog.html" class="nav-highlight">Research &amp; Blog</a>
-    <a href="server.html" class="nav-highlight" aria-current="page">Server Access</a>
-    <a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" class="nav-highlight" target="_blank" rel="noopener">Download CV</a>
-    <div class="nav-drawer-divider"></div>
-    <button type="button" class="nav-drawer-theme" id="drawer-theme" aria-label="Toggle theme">
-      <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/></svg>
-      Toggle Theme
-    </button>
-  </aside>
+    </nav>
+  </header>
 
   <main id="main" tabindex="-1">
-
-  <!-- ===== SERVER PANEL ===== -->
-  <section class="server-panel reveal">
-    <div class="section-head" style="text-align:center;">
-      <span class="kicker" style="justify-content:center;">Service Registry</span>
-      <h1 class="section-title">Service <span class="grad">Access Panel</span></h1>
-    </div>
-    <p class="status-line"><span class="status-dot"></span> Secured via Cloudflare Zero Trust architecture.</p>
-
-    <!-- Live reachability probe. Ships hidden and is revealed by the svcStatus
-         module in script.js, so a visitor without JS sees the panel unchanged. -->
-    <div class="svc-probe" id="svc-probe" hidden>
-      <p class="svc-probe-line" role="status" aria-live="polite">
-        <span class="svc-probe-dot" id="svc-probe-dot" data-state="idle"></span>
-        <span id="svc-probe-text">Probing services&hellip;</span>
-      </p>
-      <div class="svc-probe-actions">
-        <button type="button" class="svc-recheck" id="svc-recheck">Re-check</button>
+    <section class="homelab wrap" aria-labelledby="homelab-title" style="padding-bottom: 112px">
+      <div class="page-head panel-row">
+        <div>
+          <h1 class="page-title" id="homelab-title">Homelab</h1>
+          <p class="page-intro">Services I run myself. They live in Docker on my Synology NAS and are reached through a Cloudflare Zero Trust tunnel, with no ports open on the router.</p>
+        </div>
+        <!-- Live reachability check. Ships hidden and is revealed by site.js
+             (svcStatus), so a visitor without JavaScript never sees a check that
+             cannot run. -->
+        <div class="probe" id="svc-probe" hidden>
+          <p role="status" aria-live="polite" id="svc-probe-text">Not checked yet. The check runs from your browser and times how long each service takes to answer you.</p>
+          <button type="button" class="btn btn-primary" id="svc-recheck">Check all services</button>
+        </div>
       </div>
-    </div>
 
-    <!-- NAS + docker (Open by default) -->
-    <details class="setup-group" open>
-      <summary class="setup-summary">NAS + docker</summary>
-      <div class="setup-content">
-        <!-- <a class="btn svc" href="https://nas-vault.peterfarah.com" target="_blank" rel="noopener"><span class="svc-name">Treasury Vault</span><span class="svc-host">nas-vault.peterfarah.com</span></a>-->
-        <a class="btn svc" href="https://nas-vaultprod.peterfarah.com" target="_blank" rel="noopener"><span class="svc-name">Treasury Vault (prod)</span><span class="svc-host">nas-vaultprod.peterfarah.com</span></a>
-        <!-- <a class="btn svc" href="https://nas-grafana.peterfarah.com" target="_blank" rel="noopener"><span class="svc-name">Grafana</span><span class="svc-host">nas-grafana.peterfarah.com</span></a>-->
-        <!-- <a class="btn svc" href="https://nas-poker.peterfarah.com" target="_blank" rel="noopener"><span class="svc-name">Poker Sim</span><span class="svc-host">nas-poker.peterfarah.com</span></a>-->
-        <!-- <a class="btn" href="https://nas-rust-electricity.peterfarah.com" target="_blank" rel="noopener">Rust Electricity Sim</a> -->
-        <a class="btn svc" href="https://clashroyal.peterfarah.com" target="_blank" rel="noopener"><span class="svc-name">Clash Royale Stats</span><span class="svc-host">clashroyal.peterfarah.com</span></a>
-        <a class="btn svc" href="https://clipboard.peterfarah.com" target="_blank" rel="noopener"><span class="svc-name">Universal Clipboard</span><span class="svc-host">clipboard.peterfarah.com</span></a>
-        <a class="btn svc" href="https://farmavetservices.com/" target="_blank" rel="noopener"><span class="svc-name">Farmavet Services</span><span class="svc-host">farmavetservices.com</span></a>
-        <a class="btn svc" href="https://shop.farmavetservices.com/" target="_blank" rel="noopener"><span class="svc-name">Farmavet Services Shop</span><span class="svc-host">shop.farmavetservices.com</span></a>
-        <!-- <a class="btn svc" href="https://peterfarah.com/portfoliobuilder" target="_blank" rel="noopener"><span class="svc-name">FolioForge</span><span class="svc-host">peterfarah.com/portfoliobuilder</span></a>-->
-        <!-- <a class="btn svc" href="https://builder.peterfarah.com" target="_blank" rel="noopener"><span class="svc-name">Manage FolioForge</span><span class="svc-host">builder.peterfarah.com</span></a>-->
-        <a class="btn svc" href="https://pushup.peterfarah.com" target="_blank" rel="noopener"><span class="svc-name">Fit Track</span><span class="svc-host">pushup.peterfarah.com</span></a>
+      <h2 class="list-head">On the NAS, in Docker</h2>
+      <ul class="svc-list">
+        <!-- <li class="svc-row"><div><a class="svc-open" href="https://nas-vault.peterfarah.com" target="_blank" rel="noopener">Treasury Vault</a></div><span class="svc-host">nas-vault.peterfarah.com</span><span class="svc-stat" data-state="idle" hidden>Not checked yet</span></li> -->
+        <li class="svc-row">
+          <div><a class="svc-open" href="https://nas-vaultprod.peterfarah.com" target="_blank" rel="noopener">Treasury Vault (prod)</a><span class="svc-what">Bookkeeping and financial tracking, built in Python</span></div>
+          <span class="svc-host">nas-vaultprod.peterfarah.com</span>
+          <span class="svc-stat" data-state="idle" hidden>Not checked yet</span>
+        </li>
+        <!-- <li class="svc-row"><div><a class="svc-open" href="https://nas-grafana.peterfarah.com" target="_blank" rel="noopener">Grafana</a></div><span class="svc-host">nas-grafana.peterfarah.com</span><span class="svc-stat" data-state="idle" hidden>Not checked yet</span></li> -->
+        <!-- <li class="svc-row"><div><a class="svc-open" href="https://nas-poker.peterfarah.com" target="_blank" rel="noopener">Poker Sim</a></div><span class="svc-host">nas-poker.peterfarah.com</span><span class="svc-stat" data-state="idle" hidden>Not checked yet</span></li> -->
+        <!-- <li class="svc-row"><div><a class="svc-open" href="https://nas-rust-electricity.peterfarah.com" target="_blank" rel="noopener">Rust Electricity Sim</a></div><span class="svc-host">nas-rust-electricity.peterfarah.com</span><span class="svc-stat" data-state="idle" hidden>Not checked yet</span></li> -->
+        <li class="svc-row">
+          <div><a class="svc-open" href="https://clashroyal.peterfarah.com" target="_blank" rel="noopener">Clash Royale Stats</a></div>
+          <span class="svc-host">clashroyal.peterfarah.com</span>
+          <span class="svc-stat" data-state="idle" hidden>Not checked yet</span>
+        </li>
+        <li class="svc-row">
+          <div><a class="svc-open" href="https://clipboard.peterfarah.com" target="_blank" rel="noopener">Universal Clipboard</a></div>
+          <span class="svc-host">clipboard.peterfarah.com</span>
+          <span class="svc-stat" data-state="idle" hidden>Not checked yet</span>
+        </li>
+        <li class="svc-row">
+          <div><a class="svc-open" href="https://farmavetservices.com/" target="_blank" rel="noopener">Farmavet Services</a></div>
+          <span class="svc-host">farmavetservices.com</span>
+          <span class="svc-stat" data-state="idle" hidden>Not checked yet</span>
+        </li>
+        <li class="svc-row">
+          <div><a class="svc-open" href="https://shop.farmavetservices.com/" target="_blank" rel="noopener">Farmavet Services Shop</a><span class="svc-what">A Django shop</span></div>
+          <span class="svc-host">shop.farmavetservices.com</span>
+          <span class="svc-stat" data-state="idle" hidden>Not checked yet</span>
+        </li>
+        <!-- <li class="svc-row"><div><a class="svc-open" href="https://peterfarah.com/portfoliobuilder" target="_blank" rel="noopener">FolioForge</a></div><span class="svc-host">peterfarah.com/portfoliobuilder</span><span class="svc-stat" data-state="idle" hidden>Not checked yet</span></li> -->
+        <!-- <li class="svc-row"><div><a class="svc-open" href="https://builder.peterfarah.com" target="_blank" rel="noopener">Manage FolioForge</a></div><span class="svc-host">builder.peterfarah.com</span><span class="svc-stat" data-state="idle" hidden>Not checked yet</span></li> -->
+        <li class="svc-row">
+          <div><a class="svc-open" href="https://pushup.peterfarah.com" target="_blank" rel="noopener">Fit Track</a></div>
+          <span class="svc-host">pushup.peterfarah.com</span>
+          <span class="svc-stat" data-state="idle" hidden>Not checked yet</span>
+        </li>
+      </ul>
 
-      </div>
-    </details>
+      <!-- VM group, parked:
+      <h2 class="list-head">On the VM</h2>
+      <ul class="svc-list">
+        <li class="svc-row"><div><a class="svc-open" href="https://access.peterfarah.com" target="_blank" rel="noopener">Request Access</a></div><span class="svc-host">access.peterfarah.com</span><span class="svc-stat" data-state="idle" hidden>Not checked yet</span></li>
+        <li class="svc-row"><div><a class="svc-open" href="https://ssh.peterfarah.com" target="_blank" rel="noopener">SSH Portal</a></div><span class="svc-host">ssh.peterfarah.com</span><span class="svc-stat" data-state="idle" hidden>Not checked yet</span></li>
+        <li class="svc-row"><div><a class="svc-open" href="https://grafana.peterfarah.com" target="_blank" rel="noopener">Grafana Dashboard</a></div><span class="svc-host">grafana.peterfarah.com</span><span class="svc-stat" data-state="idle" hidden>Not checked yet</span></li>
+        <li class="svc-row"><div><a class="svc-open" href="https://up.peterfarah.com" target="_blank" rel="noopener">Uptime Monitor</a></div><span class="svc-host">up.peterfarah.com</span><span class="svc-stat" data-state="idle" hidden>Not checked yet</span></li>
+      </ul>
+      -->
 
-    <!-- VM -->
-    <!-- <details class="setup-group">
-      <summary class="setup-summary">VM</summary>
-      <div class="setup-content">
-        <a class="btn" href="https://access.peterfarah.com" target="_blank" rel="noopener">Request Access</a>
-        <a class="btn" href="https://ssh.peterfarah.com" target="_blank" rel="noopener">SSH Portal</a>
-        <a class="btn" href="https://grafana.peterfarah.com" target="_blank" rel="noopener">Grafana Dashboard</a>
-        <a class="btn" href="https://up.peterfarah.com" target="_blank" rel="noopener">Uptime Monitor</a>
-      </div>
-    </details>-->
-
-    <p class="svc-probe-foot" id="svc-probe-foot" hidden>
-      Probed from your browser, not from a monitoring server, so the times are
-      the latency between <em>you</em> and each service. Cross-origin responses are
-      opaque to JavaScript: a reachable service means the edge answered and how fast,
-      not that the application behind it is healthy. Only same-origin services report
-      a real HTTP status.
-    </p>
-
-  </section>
-
+      <p class="probe-note cap" id="svc-probe-foot" hidden>Checked from your browser, not from a monitoring server, so the times are the latency between you and each service. Cross-origin responses are opaque to the browser: a service that answered means its edge answered, and how fast, not that the app behind it is healthy. Only same-origin services report a real HTTP status.</p>
+    </section>
   </main>
 
-  <footer>
-    <div class="footer-links" role="navigation" aria-label="Footer">
-      <a href="index.html">Home</a>
-      <a href="journey.html">Journey</a>
-      <a href="blog.html">Research</a>
-      <a href="fun.html">Hub</a>
-      <a href="server.html" aria-current="page">Server</a>
-      <a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" target="_blank" rel="noopener">CV</a>
-      <a href="https://www.linkedin.com/in/peter-farah-i" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="https://github.com/FarahPeter" target="_blank" rel="noopener">GitHub</a>
-      <a href="privacy.html">Privacy</a>
+  <footer class="site-foot">
+    <div class="wrap foot-inner">
+      <nav class="footer-links" aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="journey.html">Journey</a>
+        <a href="blog.html">Research</a>
+        <a href="fun.html">Hub</a>
+        <a href="server.html" aria-current="page">Homelab</a>
+        <a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" target="_blank" rel="noopener">CV</a>
+        <a href="https://www.linkedin.com/in/peter-farah-i" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/FarahPeter" target="_blank" rel="noopener">GitHub</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+      <p class="foot-note">© 2026 Peter Farah. Hand-built with HTML, CSS and JavaScript.</p>
     </div>
-    <p>&copy; 2026 Peter Farah &middot; <a href="mailto:peter@peterfarah.com">peter@peterfarah.com</a> &middot; Hand-built with HTML, CSS and JavaScript.</p>
   </footer>
 
-  <!-- Back to Top -->
-  <button type="button" id="back-to-top" aria-label="Back to top">
-    <svg viewBox="0 0 24 24"><path d="M12 4l-8 8h6v8h4v-8h6z"/></svg>
-  </button>
-
-  <!-- Command Palette -->
-  <div id="cmd-backdrop" aria-hidden="true"></div>
-  <div id="cmd-palette" role="dialog" aria-label="Command palette" aria-modal="true">
-    <div id="cmd-input-wrap">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-      <input id="cmd-input" type="text" placeholder="Search or jump to..." autocomplete="off" spellcheck="false" role="combobox" aria-label="Search pages and sections" aria-autocomplete="list" aria-controls="cmd-results" aria-expanded="false">
+  <div class="menu-sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="menu-head">
+      <a class="wordmark" href="index.html">Peter Farah</a>
+      <button type="button" class="menu-btn" id="menu-close" style="display:inline-flex">
+        <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Close
+      </button>
     </div>
-    <div id="cmd-results" role="listbox" aria-label="Results"></div>
-    <div id="cmd-footer">
-      <span class="cmd-hint"><kbd>↑↓</kbd> navigate</span>
-      <span class="cmd-hint"><kbd>↵</kbd> open</span>
-      <span class="cmd-hint"><kbd>Esc</kbd> close</span>
+    <div class="menu-body">
+      <ul class="menu-list">
+        <li><a href="index.html#projects"><span class="t">Work</span><span class="d">Projects, experience and contact</span></a></li>
+        <li><a href="blog.html"><span class="t">Research</span><span class="d">Three long write-ups</span></a></li>
+        <li><a href="journey.html"><span class="t">Journey</span><span class="d">Beirut to Paris and back</span></a></li>
+        <li><a href="server.html" aria-current="page"><span class="t">Homelab</span><span class="d">Services I run at home</span></a></li>
+        <li><a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" target="_blank" rel="noopener"><span class="t">CV</span><span class="d">Download as a PDF</span></a></li>
+      </ul>
+      <div class="menu-theme">
+        <span>Theme</span>
+        <div class="theme-switch" role="group" aria-label="Colour theme">
+          <button type="button" data-theme-value="light" aria-pressed="true">Day</button>
+          <button type="button" data-theme-value="dark" aria-pressed="false">Evening</button>
+        </div>
+      </div>
+    </div>
+    <div class="menu-foot">
+      <a href="mailto:peter@peterfarah.com">peter@peterfarah.com</a>
+      <div><a href="https://www.linkedin.com/in/peter-farah-i" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/FarahPeter" target="_blank" rel="noopener">GitHub</a></div>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="site.js"></script>
 </body>
 </html>
