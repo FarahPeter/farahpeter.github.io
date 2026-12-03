@@ -8,6 +8,38 @@ deployed state.
 
 ## [Unreleased]
 
+### Added: the selected work in 3D (3 December 2026)
+
+At the owner's request, the first two case studies on the home page are now
+CSS 3D models standing on the engineering pad, with no library or build step.
+The home server diagram is unchanged.
+
+- **Name that queue.** The office photo gives way to a theoretical view of
+  the testbed: a C client streaming UDP into a bottleneck router whose queue
+  discipline is hidden, a glass queue that fills, drains and drops packets
+  into a tray, a server returning ACKs, and the round-trip time traced live on
+  a sheet behind. The delay follows curves drawn after the testbed captures
+  for FIFO, RED and CoDel; each run stays on the sheet, ghosted, for
+  comparison, and the sheet's corner names the discipline once the trace gives
+  it away. "Swap the discipline" skips ahead.
+- **Production values at home.** A model of the DS925+ replaces the photo.
+  Click it, or use the Closed / Drives / SSD switch: the two 18 TB Exos drives
+  slide out of bays 1 and 2 and turn to show their labels (the status light
+  goes amber while they are out), then the NAS lies on its back, the M.2 cover
+  comes off and the 2 TB SSD that holds the container deployments lifts out.
+  The Built line now mentions the SSD.
+- **Motion.** Both models fold up from a flat drawing the first time they are
+  seen, sway gently, turn when dragged (sideways on touch so the page still
+  scrolls) and animate for every visitor; only a hidden tab or an off-screen
+  model pauses, and it carries on when seen again. Both themes are covered by
+  new `--m-*`, `--pkt-*`, `--drop-*` and `--ack-*` tokens.
+- **Fallbacks.** Without JavaScript, or if a model fails to build, the figure
+  shows the RTT traces chart from the research and the NAS photo.
+- **Checks.** A new test builds both models with OS reduced motion, save-data
+  and one CPU core set, plays the testbed until it names FIFO, swaps to RED,
+  pauses and resumes it with the tab, and opens the NAS step by step through
+  the switch and a click on the model (26 tests).
+
 ### Changed: the queue simulator and the research page join Cedar; Journey, the Hub and the other tools leave (3 December 2026)
 
 At the owner's request, the remaining pages now match the Cedar home page and

@@ -96,6 +96,13 @@
   --band-2: #C5CBBC;
   --band-accent: #E3AE52;
   --band-rule: rgba(238, 234, 220, .22);
+  /* the selected-work models: paper blocks, brass packets, warn drops */
+  --m-top: #FBFCF8; --m-front: #ECF0E7; --m-side: #D8DFD2; --m-edge: rgba(29, 37, 33, .5);
+  --m-grid: rgba(31, 59, 48, .12); --m-glass: rgba(31, 59, 48, .06); --m-glass-edge: rgba(31, 59, 48, .42);
+  --pkt-top: #E9BC6A; --pkt-front: #C98F2E; --pkt-side: #A9771F;
+  --drop-top: #C9654A; --drop-front: #9A3B1E; --drop-side: #7B2D16;
+  --ack-top: #B5C0AE; --ack-front: #93A28E; --ack-side: #7A8A75;
+  --nas-shadow: rgba(23, 34, 28, .42);
 
   --font-slab: 'Zilla Slab', Rockwell, 'Roboto Slab', Georgia, serif;
   --font-sans: 'Fira Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -118,6 +125,12 @@
     --card-line: rgba(236, 231, 214, .09);
     --band: #0E1813; --on-band: #ECE7D6; --band-2: #B9BFB0; --band-accent: #E6B25A;
     --band-rule: rgba(236, 231, 214, .16);
+    --m-top: #31493D; --m-front: #263C31; --m-side: #1C2D25; --m-edge: rgba(236, 231, 214, .42);
+    --m-grid: rgba(236, 231, 214, .075); --m-glass: rgba(236, 231, 214, .05); --m-glass-edge: rgba(236, 231, 214, .38);
+    --pkt-top: #F2C878; --pkt-front: #E0A846; --pkt-side: #B6842F;
+    --drop-top: #F6A787; --drop-front: #F08A64; --drop-side: #C0674A;
+    --ack-top: #8E9C89; --ack-front: #73816F; --ack-side: #5E6A5B;
+    --nas-shadow: rgba(0, 0, 0, .55);
     color-scheme: dark;
   }
 }
@@ -133,6 +146,12 @@
   --card-line: rgba(236, 231, 214, .09);
   --band: #0E1813; --on-band: #ECE7D6; --band-2: #B9BFB0; --band-accent: #E6B25A;
   --band-rule: rgba(236, 231, 214, .16);
+  --m-top: #31493D; --m-front: #263C31; --m-side: #1C2D25; --m-edge: rgba(236, 231, 214, .42);
+  --m-grid: rgba(236, 231, 214, .075); --m-glass: rgba(236, 231, 214, .05); --m-glass-edge: rgba(236, 231, 214, .38);
+  --pkt-top: #F2C878; --pkt-front: #E0A846; --pkt-side: #B6842F;
+  --drop-top: #F6A787; --drop-front: #F08A64; --drop-side: #C0674A;
+  --ack-top: #8E9C89; --ack-front: #73816F; --ack-side: #5E6A5B;
+  --nas-shadow: rgba(0, 0, 0, .55);
   color-scheme: dark;
 }
 
@@ -414,6 +433,202 @@ html.js .diagram.armed .dg-thin, html.js .diagram.armed .dg-edge { opacity: 0; }
 html.js .diagram.armed.drawn .dg-line, html.js .diagram.armed.drawn .dg-arrow { stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s var(--ease) .15s; }
 html.js .diagram.armed.drawn .dg-tunnel { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s var(--ease) .8s; }
 html.js .diagram.armed.drawn .dg-thin, html.js .diagram.armed.drawn .dg-edge { opacity: 1; transition: opacity .8s ease .6s; }
+
+/* ---------------------------------------------------- 3D models --- */
+/* Selected work: the testbed and the NAS as CSS 3D models standing on the
+   engineering pad. site.js builds them and adds .live; until then, and
+   without JavaScript, each figure shows its fallback picture. */
+.m3d-stage {
+  position: relative; display: none; overflow: hidden;
+  background-color: var(--sheet); border: 1px solid var(--rule); border-radius: 4px;
+  background-image: radial-gradient(120% 90% at 50% 0%, var(--brass-wash), transparent 60%);
+  touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.m3d-stage.grabbing { cursor: grabbing; }
+.m3d-wide { aspect-ratio: 16 / 10; }
+.m3d-four { aspect-ratio: 4 / 3; }
+.m3d.live .m3d-stage { display: block; }
+.m3d.live .m3d-fallback { display: none; }
+.m3d-fallback img.chart { aspect-ratio: 1623 / 841; }
+.m3d figcaption { margin-top: 12px; }
+.m3d figcaption b { font-weight: 600; color: var(--ink); }
+.m3d-bar { display: none; }
+.m3d.live .m3d-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-top: 14px; }
+.m3d-bar .btn-text { min-height: 40px; font-size: 16px; }
+.m3d-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--rule-strong); border-radius: 999px; }
+.m3d-switch button {
+  appearance: none; border: 0; background: transparent; cursor: pointer;
+  min-height: 38px; padding: 0 16px; border-radius: 999px;
+  font: 500 15px/1 var(--font-sans); color: var(--ink-2);
+  transition: background-color .3s ease, color .3s ease;
+}
+.m3d-switch button:hover { color: var(--ink); }
+.m3d-switch button[aria-pressed="true"] { background-color: var(--action); color: var(--on-action); }
+
+/* the scene graph: zero-size groups that keep their children in 3D */
+.m3d-world, .m3d-group, .m3d-box { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
+.m3d-world { left: 50%; top: 50%; }
+.m3d-box[hidden] { display: none; }
+.m3d-face, .m3d-plane { position: absolute; left: 0; top: 0; }
+.m3d-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.m3d-ground {
+  background-image: linear-gradient(var(--m-grid) 1px, transparent 1px), linear-gradient(90deg, var(--m-grid) 1px, transparent 1px);
+  background-size: 24px 24px; background-position: center;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+}
+.m3d-ground.wide {
+  -webkit-mask-image: radial-gradient(ellipse closest-side, #000 60%, transparent);
+  mask-image: radial-gradient(ellipse closest-side, #000 60%, transparent);
+}
+.m3d-ink svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.m3d-label {
+  position: absolute; left: 0; top: 0; width: max-content; max-width: 230px;
+  padding: 8px 12px 9px; border-radius: 3px;
+  background-color: var(--sheet); box-shadow: var(--shadow); border-top: 2px solid var(--brass);
+  font: 400 13px/1.35 var(--font-sans); color: var(--ink-2); text-align: left;
+  opacity: 0; transition: opacity .45s ease; pointer-events: none;
+}
+.m3d-label b { display: block; font: 600 16px/1.25 var(--font-slab); color: var(--head); }
+.m3d-label.on { opacity: 1; transition-delay: .25s; }
+.m3d-label::after {
+  content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 26px; margin-left: -1px;
+  background: linear-gradient(var(--brass), var(--brass)) top / 2px 22px no-repeat,
+              radial-gradient(circle, var(--brass) 3px, transparent 3.5px) bottom / 8px 8px no-repeat;
+  width: 8px; margin-left: -4px;
+}
+
+/* paper blocks: drawn like a white card model, edges in ink */
+.m-solid > .m3d-face { box-shadow: inset 0 0 0 1px var(--m-edge); transition: background-color .45s ease; }
+.m-solid > .f-top { background-color: var(--m-top); }
+.m-solid > .f-front, .m-solid > .f-back { background-color: var(--m-front); }
+.m-solid > .f-left, .m-solid > .f-right { background-color: var(--m-side); }
+.m-solid > .f-front { display: flex; flex-direction: column; justify-content: center; padding: 0 9px; }
+.m-name { font: 600 15px/1.1 var(--font-slab); color: var(--head); }
+.m-sub { margin-top: 3px; font: 400 11px/1.2 var(--font-sans); color: var(--muted); }
+.m-port { position: absolute; bottom: 0; width: 14px; height: 9px; margin-left: -7px; background-color: var(--m-edge); border-radius: 1px 1px 0 0; }
+.m-glass { background-color: var(--m-glass); box-shadow: inset 0 0 0 1px var(--m-glass-edge); }
+
+/* packets, acknowledgements and drops */
+.m-pkt > .m3d-face, .m-ack > .m3d-face { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .16); transition: background-color .25s ease; }
+.m-pkt > .f-top { background-color: var(--pkt-top); }
+.m-pkt > .f-front, .m-pkt > .f-back { background-color: var(--pkt-front); }
+.m-pkt > .f-left, .m-pkt > .f-right { background-color: var(--pkt-side); }
+.m-pkt.is-drop > .f-top { background-color: var(--drop-top); }
+.m-pkt.is-drop > .f-front, .m-pkt.is-drop > .f-back { background-color: var(--drop-front); }
+.m-pkt.is-drop > .f-left, .m-pkt.is-drop > .f-right { background-color: var(--drop-side); }
+.m-ack > .f-top { background-color: var(--ack-top); }
+.m-ack > .f-front, .m-ack > .f-back { background-color: var(--ack-front); }
+.m-ack > .f-left, .m-ack > .f-right { background-color: var(--ack-side); }
+
+/* the RTT sheet behind the testbed */
+.m-sheet { background-color: var(--sheet); box-shadow: inset 0 0 0 1px var(--m-edge), 0 0 0 4px var(--sheet); }
+.m-sheet svg { display: block; width: 100%; height: 100%; }
+.ms-grid { stroke: var(--rule); stroke-width: 1; fill: none; }
+.ms-base { stroke: var(--rule-strong); stroke-width: 1.2; fill: none; }
+.ms-now { fill: none; stroke: var(--brass); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.ms-old { fill: none; stroke: var(--rule-strong); stroke-width: 1.5; stroke-linejoin: round; }
+.ms-h { font: 600 12px var(--font-sans); fill: var(--head); }
+.ms-t { font: 500 11px var(--font-sans); fill: var(--muted); }
+.ms-v { font: 600 13px var(--font-slab); fill: var(--head); }
+.mi-lane { fill: none; stroke: var(--brass); stroke-width: 2; }
+.mi-ack { fill: none; stroke: var(--rule-strong); stroke-width: 1.5; stroke-dasharray: 5 6; }
+.mi-box { fill: none; stroke: var(--rule-strong); stroke-width: 1.3; stroke-dasharray: 3 5; }
+.mi-bin { fill: var(--brass-wash); stroke: var(--rule-strong); stroke-width: 1.2; }
+.mi-t { font: 500 12px var(--font-sans); fill: var(--muted); }
+.mi-arrow { fill: none; stroke: var(--brass); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mi-arrow.ack { stroke: var(--rule-strong); }
+
+/* the verdict in the sheet's corner lights up when the trace names it */
+.ms-verdict .ms-v { font-size: 15px; transition: fill .4s ease; }
+.ms-verdict.named .ms-v { fill: var(--brass-ink); }
+
+/* the DS925+: matte black, lit from above */
+/* the SSD view lifts it, lays it on its back and opens the M.2 cover */
+.nas { transform: translate3d(0, -100px, -24px) rotateX(0deg); transition: transform .5s cubic-bezier(.55, .05, .25, 1); }
+.nas.lift { transform: translate3d(0, -176px, -24px) rotateX(0deg); }
+.nas.lift.turn { transform: translate3d(0, -131px, -40px) rotateX(90deg); transition-duration: .9s; }
+.nas-shadow {
+  background: radial-gradient(closest-side, var(--nas-shadow), transparent);
+  transform: translate(-50%, -50%) translate3d(0, -.5px, -24px) rotateX(90deg) scale(1);
+  transition: opacity .8s ease, transform .9s ease;
+}
+.nas-shadow.lift { opacity: .45; transform: translate(-50%, -50%) translate3d(0, -.5px, -24px) rotateX(90deg) scale(1.15); }
+.nas-shadow.turn { transform: translate(-50%, -50%) translate3d(0, -.5px, -40px) rotateX(90deg) scale(1.05, .78); }
+.nas-body > .m3d-face { background-color: #1C1E1E; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); overflow: hidden; }
+.nas-body > .f-top { background-image: linear-gradient(165deg, #343838, #1F2222 55%, #191B1B); }
+.nas-body > .f-right, .nas-body > .f-left { background-image: linear-gradient(180deg, #232626, #141616); display: flex; align-items: center; justify-content: center; }
+.nas-body > .f-back { background-image: linear-gradient(180deg, #202323, #121414); }
+.nas-body > .f-bottom { background-color: #171919; }
+.nas-body > .f-front { background-image: linear-gradient(180deg, #262929, #151717); }
+.nas-logo { font: 600 31px/1 var(--font-sans); letter-spacing: -.01em; color: #121414; text-shadow: 0 -1px 0 rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .09); }
+.nas-plate { position: absolute; inset: 7px; border-radius: 3px; background-color: #121414; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .7); }
+.nas-slot { position: absolute; top: 14px; width: 35px; height: 152px; border-radius: 2px; background: linear-gradient(180deg, #050606, #0D0F0F); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04); }
+.nas-lip { position: absolute; left: 12px; top: 172px; width: 146px; height: 6px; border-radius: 1px; background-color: #080909; }
+.nas-col { position: absolute; left: 165px; top: 16px; width: 56px; height: 166px; }
+.nas-led { position: absolute; right: 2px; display: flex; align-items: center; gap: 4px; font: 500 5.5px/1 var(--font-sans); letter-spacing: .04em; color: #8B9190; }
+.nas-led i { width: 5px; height: 5px; border-radius: 50%; background-color: #2B3030; }
+.nas-led.lit i { background-color: #6BF07A; box-shadow: 0 0 5px 1px rgba(107, 240, 122, .75); }
+.nas-led.lit.blink i { background-color: #3A7C42; box-shadow: none; }
+.nas.out .nas-led.disk i { background-color: #2B3030; box-shadow: none; }
+.nas.out .nas-led.status i { background-color: #F3A33A; box-shadow: 0 0 5px 1px rgba(243, 163, 58, .8); }
+.nas-usb { position: absolute; left: 14px; top: 116px; width: 7px; height: 14px; border-radius: 1px; background-color: #050606; box-shadow: inset 0 0 0 1.5px #3C4242; }
+.nas-usb::after { content: ""; position: absolute; left: 3px; top: 3px; width: 2px; height: 8px; background-color: #2F63D9; }
+.nas-power { position: absolute; left: 10px; top: 140px; width: 16px; height: 16px; border-radius: 3px; background-color: #0E1010; box-shadow: inset 0 0 0 1px #3A4040; }
+.nas-power::after { content: ""; position: absolute; left: 4px; top: 4px; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid #5B8CFF; box-shadow: 0 0 6px 1px rgba(91, 140, 255, .85); }
+.nas-model { position: absolute; left: 8px; top: 160px; font: 600 6px/1 var(--font-sans); color: #8B9190; letter-spacing: .03em; }
+.nas-tray > .m3d-face { background-color: #1D2020; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.nas-tray > .f-front {
+  background-image:
+    radial-gradient(circle at 50% 74%, #050606 3px, #3C4242 3.6px, #1D2020 4.6px, transparent 5px),
+    repeating-linear-gradient(90deg, transparent 0 7px, rgba(0, 0, 0, .35) 7px 8px),
+    linear-gradient(180deg, #2A2E2E, #1A1C1C);
+  background-size: 100% 100%, 100% 18px, 100% 100%;
+  background-position: 0 0, 0 12px, 0 0;
+  background-repeat: no-repeat;
+}
+.nas-hdd > .m3d-face { background-image: linear-gradient(160deg, #D3D6D8, #9EA4A8); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }
+.nas-hdd > .f-left { background-image: linear-gradient(180deg, #1F2A24, #121A16); }
+.nas-hdd > .f-back { background-color: #26292B; background-image: none; }
+.hdd-label {
+  position: absolute; left: 10px; top: 10px; right: 10px; bottom: 10px; padding: 9px 11px;
+  border-radius: 2px; background-color: #F7F7F3; color: #1A1E1C; overflow: hidden;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.hdd-label b { font: 700 19px/1 var(--font-sans); letter-spacing: .14em; color: #11161A; }
+.hdd-label .cap18 { font: 600 24px/1 var(--font-slab); color: #1F3B30; }
+.hdd-label .fine { font: 500 7px/1.25 var(--font-sans); color: #4A524E; letter-spacing: .02em; }
+.hdd-label i { margin-top: auto; height: 12px; background: repeating-linear-gradient(90deg, #1A1E1C 0 1px, transparent 1px 3px, #1A1E1C 3px 5px, transparent 5px 6px); }
+.hdd-sata { position: absolute; left: 7px; width: 12px; border-radius: 1px; background-color: #0B0C0C; box-shadow: inset 0 0 0 1px #3A3E40; }
+.nas-bay .nas-slide { transform: translateZ(0); transition: transform .75s cubic-bezier(.55, .05, .25, 1); }
+.nas-bay .nas-show { transform: translate3d(0, 0, -83px) rotateY(0deg) translate3d(0, 0, 83px); transition: transform .55s var(--ease); }
+.nas.out .has-drive .nas-slide { transform: translateZ(190px); }
+.nas.fan .bay-0 .nas-show { transform: translate3d(-84px, -44px, -83px) rotateY(-62deg) translate3d(0, 0, 83px); }
+.nas.fan .bay-1 .nas-show { transform: translate3d(52px, -44px, -83px) rotateY(-62deg) translate3d(0, 0, 83px); }
+.nas-foot > .m3d-face { background-color: #0C0D0D; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.nas-vents { position: absolute; inset: 34px 30px; background: repeating-linear-gradient(90deg, #0A0B0B 0 4px, transparent 4px 9px); opacity: .9; }
+.nas-recess { position: absolute; border-radius: 3px; background-color: #0A0B0B; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05); }
+.nas-cover { transform: translate3d(14px, -52px, 3.4px) rotateZ(0deg); transition: transform .42s var(--ease); }
+.nas.open .nas-cover { transform: translate3d(214px, 30px, 96px) rotateZ(24deg); }
+.nas-cover > .m3d-face { background-color: #222525; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.nas-cover > .f-front::after { content: ""; position: absolute; right: 8px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background-color: #6E7474; }
+.nas-ssd { transition: transform .6s var(--ease); }
+.nas-ssd { transform: translate3d(14px, -52px, 1px) rotateZ(0deg) rotateY(0deg) scale3d(1, 1, 1); }
+.nas.ssd .nas-ssd { transform: translate3d(14px, -40px, 118px) rotateZ(-6deg) rotateY(-10deg) scale3d(1.7, 1.7, 1.7); }
+.nas-ssd > .m3d-face { background-color: #121615; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.nas-ssd > .f-front {
+  background-image:
+    linear-gradient(90deg, transparent 0 4px, #C98F2E 4px 12px, transparent 12px),
+    linear-gradient(90deg, transparent 0 16px, #F2EFE6 16px 76px, transparent 76px),
+    linear-gradient(90deg, transparent 0 80px, #2A2F2E 80px 92px, transparent 92px);
+  background-size: 100% 70%, 100% 72%, 100% 30%;
+  background-position: 0 50%, 0 50%, 0 50%;
+  background-repeat: no-repeat;
+  display: flex; align-items: center; padding-left: 20px;
+  font: 600 7px/1.1 var(--font-sans); color: #1A1E1C; letter-spacing: .02em;
+}
+.nas-ssd > .f-front b { font: 700 9px/1 var(--font-sans); margin-right: 4px; }
 
 .minis-head { margin-top: 120px; font-size: 30px; line-height: 1.2; }
 .minis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 0 64px; margin-top: 28px; }

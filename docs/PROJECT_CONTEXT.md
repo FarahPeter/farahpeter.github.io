@@ -55,7 +55,7 @@ certifications, or dates that aren't here or already on the site.**
 ### The three blog write-ups (`blog.html`)
 1. **`#aqm-research`** — Active Queue Management classification & analysis. Custom C testbed measuring bottleneck bitrates + UDP RTT traces; a two-stage Python classifier using Dynamic Time Warping (DTW) to identify AQM algorithms (CoDel, FQ-CoDel, Cake, PIE, RED, FIFO, FQ).
 2. **`#home-server`** — Home server (Ubuntu VM) running Python services, an automated YouTube pipeline, a custom Python FTP ingestion service, Prometheus + Grafana observability, and Cloudflare Zero Trust remote access.
-3. **`#home-nas`** — Synology DS925+ NAS (2×18 TB Exos, SHR-1), snapshots, Docker apps via Container Manager, OpenWrt, and Cloudflare Zero Trust.
+3. **`#home-nas`** — Synology DS925+ NAS (2×18 TB Exos, SHR-1, plus a 2 TB SSD in the M.2 slot underneath that holds the container deployments), snapshots, Docker apps via Container Manager, OpenWrt, and Cloudflare Zero Trust.
 
 ---
 
@@ -81,8 +81,12 @@ cream-and-terracotta, and professional without being bland.
 - **Signature:** a brass CoDel delay trace under the home and research heroes,
   drawn after Peter's own testbed captures; it draws in once, then drifts. The
   queue simulator draws the same shapes live, in the same brass.
+- **Models:** the first two case studies on the home page are CSS 3D models
+  standing on the engineering pad: the testbed as paper blocks with brass
+  packets, and the black DS925+. They start as flat drawings and fold up.
 - **Motion:** the hero arrival, the trace, prints developing as they come into
-  view, the career route filling with the reader, the diagram drawing, and the
+  view, the 3D models (fold-up, sway, packets, drag to turn, the NAS opening),
+  the career route filling with the reader, the diagram drawing, and the
   queue simulator's live charts. No cursor effects, typing, counters, glass or
   palette.
 - **Language:** sentence case, no all-caps eyebrows, no middle-dot strings, no

@@ -145,6 +145,9 @@ test('homepage order, evidence and assets work without the shared script', t => 
     assert.ok(img.hasAttribute('alt'), `${src} has alt text`);
   }
   for (const img of d.querySelectorAll('.case img, .strip img')) assert.equal(img.getAttribute('loading'), 'lazy');
+  assert.equal(d.querySelector('.m3d.live'), null, 'without the script the work section shows its pictures');
+  assert.equal(d.querySelectorAll('.m3d .m3d-fallback img').length, 2, 'both models keep a fallback picture');
+  assert.ok(d.querySelector('.case .diagram'), 'the home server keeps its drawn diagram');
 });
 
 /* ------------------------------------------------------------- theme --- */
@@ -293,6 +296,71 @@ test('decorative loops pause only in hidden tabs and resume when shown', t => {
   assert.equal(html.classList.contains('bg-hidden'), true);
   setVisible(true);
   assert.equal(html.classList.contains('bg-hidden'), false);
+});
+
+/* ---------------------------------------------------------- 3D models --- */
+// Selected work: the testbed and the NAS are CSS 3D models. Like everything
+// else they animate for every visitor; only a hidden tab pauses them.
+test('the selected-work models build, fold up, animate, name the queue and open the NAS', t => {
+  const { dom, w, d, observerFor, clock, runFrame, frames, setVisible } = setup('index.html', { clock: true, reduceMotion: true, saveData: true, cores: 1 });
+  t.after(() => dom.window.close());
+  const queue = d.querySelector('.m3d[data-model="queue"]'), nas = d.querySelector('.m3d[data-model="nas"]');
+  for (const fig of [queue, nas]) {
+    assert.equal(fig.classList.contains('live'), true, 'the model replaced its fallback picture');
+    assert.ok(fig.querySelector('.m3d-world .m3d-face'), 'faces were built');
+  }
+  const play = (ms, step = 25) => { for (let i = 0; i < ms / step; i++) { clock.advance(step); runFrame(); } };
+
+  // the testbed folds up from a flat drawing when seen, then keeps running
+  const stage = queue.querySelector('.m3d-stage'), world = stage.querySelector('.m3d-world');
+  const seen = observerFor(target => target === stage);
+  assert.ok(seen, 'the testbed waits for the reader');
+  const flat = world.style.transform;
+  assert.match(flat, /rotateX\(-88/, 'it starts as a plan drawing');
+  seen.callback([{ target: stage, isIntersecting: true, intersectionRatio: 1 }]);
+  play(6000);
+  assert.notEqual(world.style.transform, flat, 'it folded up into 3D');
+  assert.ok([...queue.querySelectorAll('.m-pkt')].filter(p => !p.hidden).length > 4, 'packets are in flight');
+  assert.ok(queue.querySelector('.ms-now').getAttribute('d').split('L').length > 50, 'the round-trip time is traced');
+  assert.equal(queue.querySelector('.ms-verdict .ms-v').textContent, '?', 'the discipline starts hidden');
+  play(1000);
+  assert.equal(queue.querySelector('.ms-verdict .ms-v').textContent, 'FIFO', 'the trace gives the discipline away');
+  queue.querySelector('.m3d-swap').click();
+  assert.equal(queue.querySelector('.ms-verdict .ms-v').textContent, '?', 'a new discipline starts hidden again');
+  assert.equal(queue.querySelectorAll('.ms-old').length, 1, 'the last run stays on the sheet for comparison');
+  play(7000);
+  assert.equal(queue.querySelector('.ms-verdict .ms-v').textContent, 'RED');
+
+  // a hidden tab pauses the model; showing the tab resumes it
+  setVisible(false);
+  runFrame();
+  assert.equal(frames.length, 0, 'no frames while the tab is hidden');
+  setVisible(true);
+  assert.equal(frames.length, 1, 'the model resumes when the tab is shown');
+
+  // the NAS: the switch, then the model itself, open it in steps
+  const body = nas.querySelector('.nas'), flags = ['out', 'fan', 'lift', 'turn', 'open', 'ssd'];
+  const raised = () => flags.filter(f => body.classList.contains(f));
+  const drives = nas.querySelector('[data-nas="drives"]');
+  drives.click();
+  assert.equal(drives.getAttribute('aria-pressed'), 'true');
+  assert.equal(nas.querySelectorAll('[data-nas][aria-pressed="true"]').length, 1, 'one view at a time');
+  assert.match(nas.querySelector('.m3d-note').textContent, /two 18 TB Exos drives/);
+  assert.deepEqual(raised(), ['out'], 'the drives slide out first');
+  clock.advance(2000);
+  assert.deepEqual(raised(), ['out', 'fan'], 'then turn to show their labels');
+  nas.querySelector('[data-nas="ssd"]').click();
+  clock.advance(300);
+  assert.deepEqual(raised(), ['out'], 'the drives turn back, then slide in, before it turns over');
+  clock.advance(6000);
+  assert.deepEqual(raised(), ['lift', 'turn', 'open', 'ssd'], 'it turns over and lifts the SSD out of its slot');
+  assert.match(nas.querySelector('.m3d-note').textContent, /2 TB SSD/);
+  const nasStage = nas.querySelector('.m3d-stage');
+  nasStage.dispatchEvent(new w.Event('pointerdown'));
+  nasStage.dispatchEvent(new w.Event('pointerup'));
+  assert.equal(nas.getAttribute('data-state'), 'closed', 'clicking the model moves to the next view');
+  clock.advance(6000);
+  assert.deepEqual(raised(), [], 'and it closes back up');
 });
 
 /* ------------------------------------------------------------ research --- */
