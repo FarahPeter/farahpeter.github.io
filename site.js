@@ -711,6 +711,342 @@
     });
   })();
 
+  /* ================================ PLAYS ================================ */
+  /* Beyond the work: two ink drawings that play on a loop for every
+     visitor. Barça: a striped number 10 dribbles past four defenders and
+     the keeper while the commentary repeats "Ankara Messi", louder each
+     time. Lebanese basketball: shots from around the arc drop through the
+     net, each arc stays behind as a faint trace, and Lebanon's score
+     climbs. Off screen or in a hidden tab they wait, then carry on. Without
+     JavaScript, or if a play cannot start, the drawing shows the finished
+     play. */
+  (function plays() {
+    const figs = $$('.play[data-play]');
+    if (!figs.length) return;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const mix = (a, b, t) => a + (b - a) * t;
+    const lerp = (p, q, t) => [mix(p[0], q[0], t), mix(p[1], q[1], t)];
+    const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+    const easeOut = t => { t = clamp(t, 0, 1); return 1 - (1 - t) * (1 - t); };
+    const n1 = v => Math.round(v * 10) / 10;
+    const line = pts => (pts.length ? 'M' + pts.map(p => n1(p[0]) + ' ' + n1(p[1])).join('L') : '');
+    function place(node, x, y, extra) {
+      node.setAttribute('transform', 'translate(' + n1(x) + ' ' + n1(y) + ')' + (extra || ''));
+    }
+
+    /* tick(dt) runs every frame while the figure is on screen and the tab
+       is visible; in between, the play simply waits where it was. */
+    function animate(fig, tick) {
+      let raf = 0, last = -1, inView = false;
+      const running = () => inView && !motion.hidden;
+      function frame(now) {
+        raf = 0;
+        const t = (typeof now === 'number' ? now : performance.now()) / 1000;
+        const dt = last < 0 ? 0 : clamp(t - last, 0, 0.05);
+        last = t;
+        tick(dt);
+        if (running()) raf = requestAnimationFrame(frame);
+      }
+      function kick() {
+        if (running() && !raf) { last = -1; raf = requestAnimationFrame(frame); }
+      }
+      document.addEventListener('pf:motion', kick);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(entries => entries.forEach(en => { inView = en.isIntersecting; kick(); })).observe(fig);
+      } else {
+        inView = true; kick();
+      }
+    }
+
+    /* A smooth run through the waypoints (Catmull-Rom), sampled by length
+       so a player moves along it at an even pace. marks[i] is the distance
+       at waypoint i. */
+    function route(pts) {
+      const n = pts.length;
+      const P = [[2 * pts[0][0] - pts[1][0], 2 * pts[0][1] - pts[1][1]]].concat(pts,
+        [[2 * pts[n - 1][0] - pts[n - 2][0], 2 * pts[n - 1][1] - pts[n - 2][1]]]);
+      const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+      const xy = [], len = [], marks = [0];
+      for (let i = 1; i < P.length - 2; i++) {
+        for (let k = i === 1 ? 0 : 1; k <= 24; k++) {
+          const t = k / 24;
+          const p = [cr(P[i - 1][0], P[i][0], P[i + 1][0], P[i + 2][0], t), cr(P[i - 1][1], P[i][1], P[i + 1][1], P[i + 2][1], t)];
+          const q = xy[xy.length - 1];
+          len.push(q ? len[len.length - 1] + Math.hypot(p[0] - q[0], p[1] - q[1]) : 0);
+          xy.push(p);
+        }
+        marks.push(len[len.length - 1]);
+      }
+      const total = len[len.length - 1];
+      function index(s) {
+        let lo = 0, hi = len.length - 1;
+        while (hi - lo > 1) { const m = (lo + hi) >> 1; if (len[m] <= s) lo = m; else hi = m; }
+        return lo;
+      }
+      function at(s) {
+        s = clamp(s, 0, total);
+        const i = index(s);
+        return lerp(xy[i], xy[i + 1], (s - len[i]) / Math.max(1e-6, len[i + 1] - len[i]));
+      }
+      function upTo(s) {
+        if (s <= 0) return '';
+        return line(xy.slice(0, index(Math.min(s, total)) + 1).concat([at(s)]));
+      }
+      return { total, marks, at, upTo };
+    }
+
+    /* ---------------------------------------------------- Ankara Messi --- */
+    /* The 10 runs the dashed brass line, touching the ball ahead every
+       0.4 s. Each defender lunges at the line just too late, slides past and
+       goes dashed; every one beaten adds a louder "Ankara Messi". The keeper
+       comes out, dives the wrong way, and the net gives. */
+    function messi(fig, svg) {
+      const one = s => svg.querySelector(s);
+      const cast = one('.fb-play'), ten = one('.fb-ten'), ball = one('.fb-ball'), trail = one('.fb-route'),
+        shot = one('.fb-shot'), net = one('.fb-net'), keeper = one('.fb-gk');
+      const defs = $$('.fb-def', svg), calls = $$('.fb-call', svg);
+      if (!cast || !ten || !ball || !trail || !shot || !net || !keeper || defs.length !== 4 || calls.length !== 5) throw new Error('play markup');
+
+      const run = route([[96, 394], [168, 406], [250, 412], [300, 372], [340, 320], [382, 322], [424, 364], [462, 330], [494, 250], [536, 236]]);
+      /* each defender stands off the line, lunges at it and slides across */
+      const DEF = [
+        { at: 2, home: [248, 372], lunge: [247, 400], slide: [244, 425] },
+        { at: 4, home: [342, 358], lunge: [341, 332], slide: [339, 307] },
+        { at: 6, home: [421, 324], lunge: [423, 352], slide: [425, 377] },
+        { at: 8, home: [501, 290], lunge: [497, 262], slide: [492, 236] }
+      ];
+      const GK = { home: [592, 240], out: [577, 242], dive: [586, 214] };
+      const POST = [603, 262], BACK = [616, 262];
+      /* where each call is written: its transform in the markup */
+      const SPOTS = calls.map(c => (c.getAttribute('transform') || '').match(/-?\d+(\.\d+)?/g).map(Number));
+      const START = 0.6, RUN = 5.6, SHOT = 0.3, FADE = 0.6, LOOP = 9.6;
+      const STOP = run.total - 14;                 // the 10 stops just behind the ball
+      const pace = u => (u < 0.12 ? u * u / 0.24 : u - 0.06) / 0.94;
+      const tip = run.at(run.total), back = run.at(run.total - 10);
+      const dir = [(tip[0] - back[0]) / 10, (tip[1] - back[1]) / 10];
+      const restNet = net.getAttribute('d');
+      let t = START - 0.4, first = true, said = [], scored = false, netMoving = false;
+
+      function goalNet(amp, y0) {
+        const bump = y => amp * Math.exp(-Math.pow((y - y0) / 16, 2));
+        const ys = Array.from({ length: 11 }, (v, k) => 207.1 + k * 6.58);
+        let d = ys.map(y => 'M604 ' + n1(y) + 'H' + n1(622 + bump(y))).join('');
+        [1 / 3, 2 / 3, 1].forEach(f => { d += line(ys.map(y => [604 + 18 * f + bump(y) * f, y])); });
+        return d;
+      }
+      function reset() {
+        said = []; scored = false;
+        fig.classList.remove('scored');
+        defs.concat(keeper).forEach(d => d.classList.remove('beaten'));
+        shot.setAttribute('d', '');
+      }
+
+      function tick(dt) {
+        t += dt;
+        if (t >= LOOP) { t -= LOOP; first = false; reset(); }
+        const u = clamp((t - START) / RUN, 0, 1), s = STOP * pace(u), ts = t - START - RUN;
+        const fade = t > LOOP - FADE ? 1 - smooth((t - LOOP + FADE) / FADE) : first ? 1 : smooth(t / START);
+        cast.setAttribute('opacity', fade.toFixed(3));
+
+        /* the 10, and the line he has run */
+        let me = run.at(s);
+        if (ts > 0) { const k = 22 * easeOut(ts / 0.8); me = [me[0] + dir[0] * k, me[1] + dir[1] * k]; }
+        place(ten, me[0], me[1]);
+        trail.setAttribute('d', run.upTo(s));
+
+        /* the ball: rolled ahead with each touch, then shot low at the far post */
+        let b;
+        if (ts < 0) {
+          const ph = (Math.max(0, t - START) / 0.4) % 1;
+          b = run.at(Math.min(run.total, s + 9 + 44 * ph * (1 - ph)));
+        } else if (ts < SHOT) {
+          b = lerp(tip, POST, easeOut(ts / SHOT));
+        } else {
+          b = lerp(POST, BACK, easeOut((ts - SHOT) / 0.14));
+        }
+        place(ball, b[0], b[1]);
+        if (ts >= 0) shot.setAttribute('d', line([tip, b]));
+
+        /* the defenders: a lunge as he arrives, a slide once he is past */
+        DEF.forEach((d, i) => {
+          const gap = s - run.marks[d.at];
+          const past = gap > 3;
+          const p = past ? lerp(d.lunge, d.slide, smooth((gap - 3) / 46)) : lerp(d.home, d.lunge, smooth((gap + 64) / 56));
+          place(defs[i], p[0], p[1]);
+          defs[i].classList.toggle('beaten', past);
+          if (past && said[i] === undefined) said[i] = t;
+        });
+
+        /* the keeper comes out to narrow the angle, then dives the wrong way */
+        let k = lerp(GK.home, GK.out, smooth((s - run.marks[8] - 10) / 60)), pose = '';
+        if (ts > 0) {
+          const dive = smooth(ts / 0.32);
+          k = lerp(GK.out, GK.dive, dive);
+          pose = ' rotate(' + n1(-30 * dive) + ') scale(1 ' + (1 - 0.22 * dive).toFixed(3) + ')';
+        }
+        place(keeper, k[0], k[1], pose);
+        keeper.classList.toggle('beaten', ts > 0.12);
+
+        /* the goal: the mouth turns brass, the net bulges and settles */
+        if (ts >= SHOT && !scored) { scored = true; said[4] = t; fig.classList.add('scored'); }
+        const since = ts - SHOT;
+        if (scored && since < 2.4) {
+          net.setAttribute('d', goalNet(7 * Math.exp(-since / 0.5) * Math.cos(since * 8), BACK[1]));
+          netMoving = true;
+        } else if (netMoving) {
+          net.setAttribute('d', restNet);
+          netMoving = false;
+        }
+
+        /* the commentary: each call lands a little larger, then settles */
+        calls.forEach((c, i) => {
+          if (said[i] === undefined) { c.setAttribute('opacity', '0'); return; }
+          const age = t - said[i], grow = 1 + 0.3 * (1 - easeOut(age / 0.3));
+          c.setAttribute('opacity', clamp(age / 0.14, 0, 1).toFixed(2));
+          place(c, SPOTS[i][0], SPOTS[i][1], grow > 1.001 ? ' scale(' + grow.toFixed(3) + ')' : '');
+        });
+      }
+      reset();
+      tick(0);
+      return tick;
+    }
+
+    /* --------------------------------------------- Lebanese basketball --- */
+    /* The hoop from the side at 66 px to the metre: rim at 3.05 m, the
+       three-point line at 6.75 m. The ball is dribbled twice, rises, and
+       flies on a true parabola (g = 9.81 m/s²) through the rim; the arc is
+       traced in brass as it flies, then kept as a fading trace. */
+    function hoops(fig, svg) {
+      const one = s => svg.querySelector(s);
+      const ball = one('.hp-ball'), now = one('.hp-now'), net = one('.hp-net'), pts = one('.hp-pts'), plus = one('.hp-plus');
+      const o1 = one('.hp-old.o1'), o2 = one('.hp-old.o2'), o3 = one('.hp-old.o3');
+      if (!ball || !now || !net || !pts || !plus || !o1 || !o2 || !o3) throw new Error('play markup');
+
+      const FLOOR = 420, K = 66, G = 9.81 * K, R = 8.5, RIM = { x: 512, y: 219 }, HAND = FLOOR - 1.05 * K;
+      /* metres from the rim, top of the arc in metres, points */
+      const SHOTS = [[6.9, 4.55, 3], [7.1, 4.8, 3], [4.6, 4.15, 2], [6.75, 4.6, 3]];
+      const BOUNCE = 0.42, IN = 0.25, RISE = 0.34, NET = 0.16, AFTER = 1.3, OUT = 0.3;
+      const restNet = net.getAttribute('d');
+      let n = 0, t = 0, clock = 0, score = 0, spin = 0, sunk = false, loose = null, scoredAt = -9, netMoving = false;
+      let plan = aim(SHOTS[0]);
+
+      function aim(s) {
+        const x0 = RIM.x - s[0] * K, y0 = FLOOR - 2.55 * K, top = FLOOR - s[1] * K, yT = RIM.y - 1;
+        const vy = Math.sqrt(2 * G * (y0 - top)), T = vy / G + Math.sqrt(2 * (yT - top) / G);
+        const release = 2 * BOUNCE + RISE, land = release + T;
+        return { x0, y0, vy, vx: (RIM.x - x0) / T, T, pts: s[2], release, land, done: land + NET + AFTER };
+      }
+      /* the arc so far: a parabola is a quadratic curve, so one Q does it */
+      function arc(tau) {
+        const x = plan.x0 + plan.vx * tau, y = plan.y0 - plan.vy * tau + 0.5 * G * tau * tau;
+        return 'M' + n1(plan.x0) + ' ' + n1(plan.y0) + 'Q' + n1(plan.x0 + plan.vx * tau / 2) + ' ' + n1(plan.y0 - plan.vy * tau / 2) + ' ' + n1(x) + ' ' + n1(y);
+      }
+      function hoopNet(stretch, flare, sway) {
+        const bottom = 246 + 9 * stretch, hw = 9 * (1 + flare);
+        const cords = [-2, -1, 0, 1, 2].map(j => {
+          const tx = RIM.x + j * 7.5, bx = RIM.x + sway + j * hw / 2;
+          return [0, 1 / 3, 2 / 3, 1].map(f => [mix(tx, bx, f) + j * flare * 3 * Math.sin(Math.PI * f), mix(RIM.y, bottom, f)]);
+        });
+        let d = cords.map(c => line([c[0], c[3]])).join('');
+        for (let j = 0; j < 4; j++) d += line([cords[j][0], cords[j + 1][1], cords[j][2], cords[j + 1][3]]);
+        return d + line([cords[0][3], cords[4][3]]);
+      }
+      function sink() {
+        sunk = true;
+        score += plan.pts;
+        pts.textContent = String(score);
+        plus.textContent = '+' + plan.pts;
+        scoredAt = clock;
+        now.setAttribute('d', arc(plan.T));
+      }
+
+      function tick(dt) {
+        t += dt; clock += dt;
+        if (t >= plan.done) {
+          t -= plan.done;
+          n = (n + 1) % SHOTS.length;
+          plan = aim(SHOTS[n]);
+          o3.setAttribute('d', o2.getAttribute('d') || '');
+          o2.setAttribute('d', o1.getAttribute('d') || '');
+          o1.setAttribute('d', now.getAttribute('d') || '');
+          now.setAttribute('d', '');
+          if (score >= 90) { score = 0; pts.textContent = '0'; [o1, o2, o3].forEach(p => p.setAttribute('d', '')); }
+          sunk = false; loose = null;
+        }
+        let x, y;
+        if (t < 2 * BOUNCE) {                       // two dribbles on the spot
+          const ph = (t % BOUNCE) / BOUNCE;
+          x = plan.x0 - 16; y = FLOOR - R - (FLOOR - R - HAND) * Math.abs(Math.cos(Math.PI * ph));
+        } else if (t < plan.release) {              // the rise into the shot
+          const p = easeOut((t - 2 * BOUNCE) / RISE);
+          x = mix(plan.x0 - 16, plan.x0, p); y = mix(HAND, plan.y0, p);
+        } else if (t < plan.land) {                 // the flight, with backspin
+          const tau = t - plan.release;
+          x = plan.x0 + plan.vx * tau; y = plan.y0 - plan.vy * tau + 0.5 * G * tau * tau;
+          now.setAttribute('d', arc(tau));
+          spin -= 720 * dt;
+        } else if (t < plan.land + NET) {           // through the net
+          if (!sunk) sink();
+          const p = (t - plan.land) / NET;
+          x = RIM.x + 2 * p; y = mix(RIM.y - 1, 256.5, p);
+          spin -= 300 * dt;
+        } else {                                    // dropped, bouncing, rolling
+          if (!sunk) sink();
+          if (!loose) loose = { x: RIM.x + 2, y: 256.5, vx: 26, vy: 180 };
+          loose.vy += G * dt; loose.x += loose.vx * dt; loose.y += loose.vy * dt;
+          if (loose.y > FLOOR - R) {
+            loose.y = FLOOR - R;
+            loose.vy = Math.abs(loose.vy) > 60 ? -Math.abs(loose.vy) * 0.56 : 0;
+            loose.vx *= 0.85;
+          }
+          x = loose.x; y = loose.y;
+          spin += loose.vx / R * 57.3 * dt;
+        }
+        const op = t < IN ? t / IN : t > plan.done - OUT ? (plan.done - t) / OUT : 1;
+        ball.setAttribute('opacity', clamp(op, 0, 1).toFixed(2));
+        place(ball, x, y, ' rotate(' + n1(spin % 360) + ')');
+
+        /* the net stretches as the ball goes through, then springs back */
+        const since = clock - scoredAt;
+        const inside = t >= plan.land && t < plan.land + NET;
+        const stretch = since >= 0 && since < 1.6 ? Math.exp(-since / 0.3) * Math.cos(since * 11) : 0;
+        if (inside || Math.abs(stretch) > 0.01) {
+          net.setAttribute('d', hoopNet(Math.max(-0.25, stretch), inside ? 0.35 : 0, 1.5 * stretch));
+          netMoving = true;
+        } else if (netMoving) {
+          net.setAttribute('d', restNet);
+          netMoving = false;
+        }
+
+        /* the points rise off the rim and fade */
+        const shown = since >= 0 && since < 1.2;
+        plus.setAttribute('opacity', shown ? (since < 0.6 ? 1 : 1 - smooth((since - 0.6) / 0.6)).toFixed(2) : '0');
+        place(plus, 566, 150 - 14 * easeOut(since / 1.2));
+      }
+      /* start clean: no arcs yet, nothing on the board */
+      [o1, o2, o3, now].forEach(p => p.setAttribute('d', ''));
+      pts.textContent = '0';
+      tick(0);
+      return tick;
+    }
+
+    const PLAY = { messi, hoops };
+    figs.forEach(fig => {
+      const play = PLAY[fig.getAttribute('data-play')];
+      const svg = $('svg', fig);
+      if (!play || !svg) return;
+      const finished = svg.innerHTML;
+      try {
+        const tick = play(fig, svg);
+        animate(fig, tick);
+        fig.classList.add('live');
+      } catch (err) {
+        svg.innerHTML = finished;                  // keep the finished play
+        fig.classList.remove('scored');
+      }
+    });
+  })();
+
   /* ============================== THE ROUTE ============================== */
   /* The career rail fills in brass as the reader moves down it, and each
      stop lights as the fill passes. It only listens to scroll while the

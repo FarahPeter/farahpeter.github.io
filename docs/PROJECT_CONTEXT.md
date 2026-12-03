@@ -26,14 +26,16 @@ default branch publishes it live.
   polished, performant, accessible way: cozy and professional, with an
   identity drawn from his own work rather than a template.
 - **Content pillars:**
-  1. **Profile** (`index.html`) — hero, selected work, experience and education, tools, photos from the France years, honors, contact.
+  1. **Profile** (`index.html`) — hero, selected work, experience and education, tools, honors, beyond the work (skiing, Formula 1, Barça, Lebanese basketball, travel), contact.
   2. **Research** (`blog.html`) — three long-form technical write-ups, opening like the profile page.
   3. **Queue simulator** (`FUN/AQMgame.html`) — seven AQM algorithms simulated live in the browser; the companion to the AQM research.
   4. **Homelab** (`server.html`) — Peter's self-hosted services (behind Cloudflare Zero Trust) with a live reachability check.
 
   The Journey scrollytelling page and the Interactive Hub were retired in
-  December 2026 at Peter's request; Journey's photos now sit in the profile
-  page's "Along the way" strip.
+  December 2026 at Peter's request, and Journey's photos moved to an "Along
+  the way" strip on the profile page. On 4 December 2026 that strip gave way
+  to "Beyond the work", the last section: his interests outside work, with the
+  travel photos in a strip of their own.
 
 ---
 
@@ -84,10 +86,15 @@ cream-and-terracotta, and professional without being bland.
 - **Models:** the first two case studies on the home page are CSS 3D models
   standing on the engineering pad: the testbed as paper blocks with brass
   packets, and the black DS925+. They start as flat drawings and fold up.
+- **Plays:** "Beyond the work" draws Barça and Lebanese basketball in ink on a
+  sheet: a pitch where the striped 10 beats four defenders and the keeper to
+  "Ankara Messi" calls that grow louder, and a hoop seen from the side where
+  shots fly on true arcs and Lebanon's score climbs. Barça's blue and garnet
+  and the Lebanese flag keep their own colours in both themes.
 - **Motion:** the hero arrival, the trace, prints developing as they come into
   view, the 3D models (fold-up, sway, packets, drag to turn, the NAS opening),
-  the career route filling with the reader, the diagram drawing, and the
-  queue simulator's live charts. No cursor effects, typing, counters, glass or
+  the two plays, the career route filling with the reader, the diagram
+  drawing, and the queue simulator's live charts. No cursor effects, typing, counters, glass or
   palette.
 - **Language:** sentence case, no all-caps eyebrows, no middle-dot strings, no
   arrows on links, numbering only for real sequences.

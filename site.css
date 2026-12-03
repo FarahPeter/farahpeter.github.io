@@ -103,6 +103,7 @@
   --drop-top: #C9654A; --drop-front: #9A3B1E; --drop-side: #7B2D16;
   --ack-top: #B5C0AE; --ack-front: #93A28E; --ack-side: #7A8A75;
   --nas-shadow: rgba(23, 34, 28, .42);
+  --mow: rgba(31, 59, 48, .035);   /* the mowing stripes on the Barça pitch */
 
   --font-slab: 'Zilla Slab', Rockwell, 'Roboto Slab', Georgia, serif;
   --font-sans: 'Fira Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -131,6 +132,7 @@
     --drop-top: #F6A787; --drop-front: #F08A64; --drop-side: #C0674A;
     --ack-top: #8E9C89; --ack-front: #73816F; --ack-side: #5E6A5B;
     --nas-shadow: rgba(0, 0, 0, .55);
+    --mow: rgba(236, 231, 214, .03);
     color-scheme: dark;
   }
 }
@@ -152,6 +154,7 @@
   --drop-top: #F6A787; --drop-front: #F08A64; --drop-side: #C0674A;
   --ack-top: #8E9C89; --ack-front: #73816F; --ack-side: #5E6A5B;
   --nas-shadow: rgba(0, 0, 0, .55);
+  --mow: rgba(236, 231, 214, .03);
   color-scheme: dark;
 }
 
@@ -696,6 +699,76 @@ html.js .diagram.armed.drawn .dg-thin, html.js .diagram.armed.drawn .dg-edge { o
 .creds .who { display: block; font-family: var(--font-sans); font-weight: 400; font-size: 16px; color: var(--ink-2); }
 .creds .when { font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+/* ------------------------------------------------ beyond the work --- */
+/* The last section before the contact band: prints of what I do off the
+   clock, two ink drawings that play (site.js, "plays"), then the travel
+   strip. Kit, ball and flag colours are the real ones in both themes. */
+.beyond { padding-bottom: clamp(88px, 9vw, 132px); }
+.pastimes { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 72px 56px; margin-top: 56px; }
+.pastimes-col { display: flex; flex-direction: column; gap: 72px; min-width: 0; }
+.pastime h3 { margin-bottom: 18px; font-size: clamp(26px, 2.3vw, 31px); line-height: 1.15; }
+.pastime .print img { aspect-ratio: 3 / 4; object-fit: cover; }
+.pastime .print.wide img { aspect-ratio: 4 / 3; object-position: 50% 46%; }
+.play-sheet { overflow: hidden; background-color: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; }
+.play-sheet svg { display: block; width: 100%; height: auto; }
+.play figcaption { margin-top: 12px; }
+.play figcaption b { font-weight: 600; color: var(--ink); }
+.travel-head { margin-top: 96px; }
+.travel-head h3 { margin-bottom: 10px; }
+.travel-head p { max-width: 36em; font-size: 19px; line-height: 1.6; color: var(--ink-2); }
+.beyond .strip { margin-top: 30px; }
+
+/* Barça: a pitch in ink, the defenders as empty circles, a striped 10 */
+.pl-mow rect { fill: var(--mow); }
+.pl-line { fill: none; stroke: var(--rule-strong); stroke-width: 1.6; }
+.pl-spot { fill: var(--rule-strong); }
+.pl-post { fill: var(--ink-2); }
+.fb-net { fill: none; stroke: var(--muted); stroke-width: .9; }
+.fb-mouth { fill: none; stroke: var(--ink-2); stroke-width: 2.6; transition: stroke .4s ease; }
+.play.scored .fb-mouth { stroke: var(--brass); }
+.fb-route { fill: none; stroke: var(--brass); stroke-width: 2.2; stroke-dasharray: 5 6; stroke-linecap: round; }
+.fb-shot { fill: none; stroke: var(--brass); stroke-width: 2.6; stroke-linecap: round; }
+.fb-call {
+  font-family: var(--font-slab); font-weight: 700; fill: var(--ink-2);
+  paint-order: stroke; stroke: var(--sheet); stroke-width: 6px; stroke-linejoin: round;
+}
+.fb-call.loud { fill: var(--brass-ink); }
+.fb-def circle { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 2; }
+.fb-gk circle { fill: var(--well); stroke: var(--ink-2); stroke-width: 2; }
+.fb-def.beaten circle, .fb-gk.beaten circle { stroke: var(--rule-strong); stroke-dasharray: 3.5 3; }
+.fb-ten circle { fill: url(#kit-stripes); stroke: var(--ink); stroke-width: 1.5; }
+.fb-ten text {
+  font-family: var(--font-sans); font-weight: 600; font-size: 11px; fill: #FFFFFF; text-anchor: middle;
+  paint-order: stroke; stroke: rgba(0, 0, 0, .35); stroke-width: 2px;
+}
+.kit-blue { fill: #004D98; }
+.kit-garnet { fill: #A50044; }
+.fb-ball { fill: #FFFFFF; stroke: var(--ink); stroke-width: 1.4; }
+
+/* Lebanese basketball: the hoop from the side, the arcs traced in brass */
+.hp-court { fill: var(--brass-wash); }
+.hp-floor, .hp-tick { fill: none; stroke: var(--ink-2); stroke-width: 2; }
+.hp-tick { stroke-width: 1.6; }
+.hp-dim { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.hp-dim-t { font-family: var(--font-sans); font-size: 15px; fill: var(--muted); text-anchor: middle; }
+.hp-sign { fill: var(--band); }
+.hp-team { font-family: var(--font-sans); font-weight: 500; font-size: 16px; fill: var(--on-band); }
+.hp-pts { font-family: var(--font-slab); font-weight: 700; font-size: 28px; fill: var(--band-accent); text-anchor: end; }
+.lb-red { fill: #E2231A; }
+.lb-white { fill: #FFFFFF; }
+.lb-cedar { fill: #00A651; }
+.hp-arm { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linejoin: round; }
+.hp-board { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.6; }
+.hp-old { fill: none; stroke: var(--rule-strong); stroke-width: 1.6; }
+.hp-old.o2 { opacity: .65; }
+.hp-old.o3 { opacity: .35; }
+.hp-now { fill: none; stroke: var(--brass); stroke-width: 2.6; stroke-linecap: round; }
+.hp-plus { font-family: var(--font-slab); font-weight: 700; font-size: 30px; fill: var(--brass-ink); }
+.hp-ball circle { fill: #D9742B; stroke: #5A2E12; stroke-width: 1.2; }
+.hp-ball path { fill: none; stroke: #5A2E12; stroke-width: 1.1; }
+.hp-net { fill: none; stroke: var(--ink-2); stroke-width: 1; stroke-linejoin: round; }
+.hp-rim { fill: none; stroke: var(--warn); stroke-width: 3.4; stroke-linecap: round; }
+
 /* ------------------------------------------------------- contact --- */
 .contact-inner {
   padding-top: clamp(80px, 8vw, 120px); padding-bottom: clamp(56px, 6vw, 88px);
@@ -854,6 +927,9 @@ html.bg-hidden .trace-run, html.bg-hidden .trace-draw { animation-play-state: pa
   .now-card { position: relative; left: auto; bottom: auto; width: auto; margin-top: 18px; }
   .toc { position: static; max-height: none; flex-basis: 100%; }
   .svc-row { grid-template-columns: 1fr; }
+  .pastimes { grid-template-columns: minmax(0, 1fr); gap: 64px; }
+  .pastimes-col { gap: 64px; }
+  .travel-head { margin-top: 80px; }
 }
 /* Without JavaScript the menu button cannot open anything, so the links
    stay in the bar and wrap instead. */
@@ -873,6 +949,9 @@ html.bg-hidden .trace-run, html.bg-hidden .trace-draw { animation-play-state: pa
   .strip .portrait { width: 215px; }
   .strip .landscape { width: 367px; }
   .prose { font-size: 18px; }
+  /* the hoop drawing runs at about half size here: lift its small labels */
+  .hp-score { transform: translate(24px, 24px) scale(1.3); }
+  .hp-dim-t { font-size: 21px; }
 }
 
 /* -------------------------------------------------------------- print --- */

@@ -128,7 +128,7 @@ test('homepage order, evidence and assets work without the shared script', t => 
   const { dom, d } = setup('index.html', { load: false });
   t.after(() => dom.window.close());
   assert.deepEqual([...d.querySelectorAll('main > section')].map(el => el.id),
-    ['projects', 'experience', 'skills', 'along-the-way', 'certificates', 'contact']);
+    ['projects', 'experience', 'skills', 'certificates', 'beyond-the-work', 'contact']);
   assert.ok(d.getElementById('about'), 'the hero keeps the old #about anchor');
   assert.equal(d.querySelector('.hero .btn-primary').getAttribute('href'), '#projects');
   assert.equal(d.querySelectorAll('.case').length, 3);
@@ -144,10 +144,26 @@ test('homepage order, evidence and assets work without the shared script', t => 
     assert.ok(Number(img.getAttribute('width')) > 0 && Number(img.getAttribute('height')) > 0, `${src} reserves its space`);
     assert.ok(img.hasAttribute('alt'), `${src} has alt text`);
   }
-  for (const img of d.querySelectorAll('.case img, .strip img')) assert.equal(img.getAttribute('loading'), 'lazy');
+  for (const img of d.querySelectorAll('.case img, .strip img, .pastime img')) assert.equal(img.getAttribute('loading'), 'lazy');
   assert.equal(d.querySelector('.m3d.live'), null, 'without the script the work section shows its pictures');
   assert.equal(d.querySelectorAll('.m3d .m3d-fallback img').length, 2, 'both models keep a fallback picture');
   assert.ok(d.querySelector('.case .diagram'), 'the home server keeps its drawn diagram');
+
+  // Beyond the work: without the script each play shows its finished drawing
+  assert.equal(d.querySelectorAll('.play[data-play]').length, 2);
+  assert.equal(d.querySelector('.play.live'), null);
+  for (const svg of d.querySelectorAll('.play svg')) {
+    assert.equal(svg.getAttribute('role'), 'img', 'each play is one picture');
+    const title = d.getElementById(svg.getAttribute('aria-labelledby'));
+    assert.ok(title && title.textContent.trim().length > 40, 'and says what it shows');
+  }
+  assert.equal(d.querySelectorAll('.fb-call').length, 5, 'all five calls are written out');
+  assert.equal(d.querySelectorAll('.fb-def.beaten').length, 4, 'all four defenders are beaten');
+  assert.ok(d.querySelector('.fb-gk.beaten'), 'and so is the keeper');
+  assert.notEqual(d.querySelector('.fb-route').getAttribute('d'), '', 'the run is drawn');
+  assert.ok(Number(d.querySelector('.hp-pts').textContent) > 0, 'Lebanon has points on the board');
+  assert.notEqual(d.querySelector('.hp-now').getAttribute('d'), '', 'the last shot is traced');
+  assert.ok(d.querySelector('#beyond-the-work .strip .print img'), 'the travel prints keep their strip');
 });
 
 /* ------------------------------------------------------------- theme --- */
@@ -361,6 +377,72 @@ test('the selected-work models build, fold up, animate, name the queue and open 
   assert.equal(nas.getAttribute('data-state'), 'closed', 'clicking the model moves to the next view');
   clock.advance(6000);
   assert.deepEqual(raised(), [], 'and it closes back up');
+});
+
+/* -------------------------------------------------------------- plays --- */
+// Beyond the work: the Barça and basketball plays run on a loop for every
+// visitor. Off screen or in a hidden tab they wait, then carry on.
+test('the Barça and basketball plays run, score, start over and wait off screen', t => {
+  const { dom, d, observerFor, clock, runFrame, frames, setVisible } = setup('index.html', { clock: true, reduceMotion: true, saveData: true, cores: 1 });
+  t.after(() => dom.window.close());
+  const messi = d.querySelector('.play[data-play="messi"]'), hoops = d.querySelector('.play[data-play="hoops"]');
+  for (const fig of [messi, hoops]) assert.equal(fig.classList.contains('live'), true, 'the play took over its drawing');
+  const play = (ms, step = 25) => { for (let i = 0; i < ms / step; i++) { clock.advance(step); runFrame(); } };
+  const said = () => [...messi.querySelectorAll('.fb-call')].filter(c => Number(c.getAttribute('opacity')) > 0.5).length;
+  const beaten = () => messi.querySelectorAll('.fb-def.beaten').length;
+
+  // Barça kicks off from nothing: no run drawn, no calls, nobody beaten
+  const run = messi.querySelector('.fb-route');
+  assert.equal(run.getAttribute('d'), '');
+  assert.equal(said(), 0);
+  assert.equal(beaten(), 0);
+  const pitch = observerFor(target => target === messi);
+  assert.ok(pitch, 'the play waits for the reader');
+  pitch.callback([{ target: messi, isIntersecting: true }]);
+  play(3000);
+  assert.notEqual(run.getAttribute('d'), '', 'the run is drawn as he goes');
+  assert.ok(beaten() >= 1 && beaten() < 4, 'defenders fall one at a time');
+  assert.ok(said() >= 1, 'and the commentary starts');
+  assert.equal(messi.classList.contains('scored'), false);
+  play(4000);
+  assert.equal(beaten(), 4);
+  assert.equal(messi.querySelector('.fb-gk').classList.contains('beaten'), true, 'the keeper dives the wrong way');
+  assert.equal(messi.classList.contains('scored'), true, 'and it goes in');
+  assert.equal(said(), 5, 'the goal gets the loudest call');
+  play(3000);
+  assert.equal(messi.classList.contains('scored'), false, 'the play starts over');
+  assert.equal(said(), 0);
+
+  // the hoop: dribble, shoot, swish, and Lebanon's score climbs
+  const board = hoops.querySelector('.hp-pts'), flight = hoops.querySelector('.hp-now');
+  assert.equal(board.textContent, '0', 'the board starts at zero');
+  assert.equal(flight.getAttribute('d'), '', 'and the sheet starts clean');
+  const court = observerFor(target => target === hoops);
+  assert.ok(court, 'the hoop waits for the reader');
+  court.callback([{ target: hoops, isIntersecting: true }]);
+  play(3000);
+  assert.equal(board.textContent, '3', 'a three from beyond the arc');
+  assert.match(flight.getAttribute('d'), /^M[\d. ]+Q[\d. -]+$/, 'its flight is one parabola');
+  play(9000);
+  assert.ok(Number(board.textContent) > 3, 'the score keeps climbing');
+  for (const ghost of ['o1', 'o2']) assert.notEqual(hoops.querySelector(`.hp-old.${ghost}`).getAttribute('d'), '', 'earlier shots stay as traces');
+
+  // a hidden tab pauses both plays; showing it resumes them
+  setVisible(false);
+  runFrame();
+  assert.equal(frames.length, 0, 'no frames while the tab is hidden');
+  setVisible(true);
+  assert.equal(frames.length, 2, 'both plays resume when the tab is shown');
+
+  // off screen a play waits where it was, and carries on when seen again
+  pitch.callback([{ target: messi, isIntersecting: false }]);
+  runFrame();
+  const ten = messi.querySelector('.fb-ten'), where = ten.getAttribute('transform');
+  play(2000);
+  assert.equal(ten.getAttribute('transform'), where, 'off screen the play waits');
+  pitch.callback([{ target: messi, isIntersecting: true }]);
+  play(2000);
+  assert.notEqual(ten.getAttribute('transform'), where, 'and carries on when seen');
 });
 
 /* ------------------------------------------------------------ research --- */
