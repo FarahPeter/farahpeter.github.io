@@ -8,6 +8,40 @@ deployed state.
 
 ## [Unreleased]
 
+### Changed: "Along the way" becomes "Beyond the work" (4 December 2026)
+
+At the owner's request, the home page's photo strip gives way to a section
+about his interests outside work. It is the last section, just above the
+"Write to me" band.
+
+- **Skiing.** A new print from Mzaar, Lebanon (`14-mzaar`, at 900 and 1600).
+- **Formula 1.** The Zandvoort print moves here from the strip.
+- **Barça.** A play drawn on a pitch: the striped number 10 runs a dashed
+  brass line past four defenders, each of whom lunges too late and slides
+  away; the keeper comes out and dives the wrong way, the shot goes in and the
+  net gives. Every defender beaten, and then the goal, adds an "Ankara Messi"
+  to the commentary, each one larger than the last, the final one in brass.
+- **Lebanese basketball.** A hoop seen from the side at 66 px to the metre.
+  Threes from around the arc and a two from mid-range are dribbled, released
+  and flown on a true parabola (g = 9.81 m/s²) through the net; each arc is
+  traced in brass as it flies and then kept as a fading trace, and Lebanon's
+  score climbs on a scoreboard with the Lebanese flag.
+- **Travel.** The platform, the wing, Paris at night, Barcelona and Rome keep
+  a strip of their own. The Palaiseau, Beirut, plateau and Murex prints leave
+  the home page; the files stay, and the lecture hall is still in the research
+  hero.
+- **Motion.** Both plays loop for every visitor; off screen or in a hidden
+  tab they wait, then carry on. Without JavaScript, or if a play fails to
+  start, each drawing shows its finished play. New `--mow` token for the
+  pitch stripes in both themes; on phones the scoreboard and the 6.75 m label
+  are drawn larger.
+- **Checks.** The homepage test follows the new section order and checks both
+  finished drawings without the script. A new test runs both plays with OS
+  reduced motion, save-data and one CPU core set: the defenders fall one at a
+  time, the goal brings the fifth call, the play starts over, the first shot
+  scores three, the score climbs with earlier arcs kept, and both plays pause
+  with the tab and off screen (27 tests).
+
 ### Added: the selected work in 3D (3 December 2026)
 
 At the owner's request, the first two case studies on the home page are now
