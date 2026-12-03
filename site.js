@@ -219,6 +219,498 @@
     items.forEach(d => { d.classList.add('armed'); io.observe(d); });
   })();
 
+  /* ============================== 3D MODELS ============================== */
+  /* Selected work: the testbed and the NAS as small CSS 3D models on the
+     engineering pad. Each one folds up from a flat drawing the first time
+     it is seen, sways gently, turns when dragged and keeps animating for
+     every visitor; off-screen or in a hidden tab it waits, then carries on.
+     If a model cannot be built (or without JavaScript) the figure keeps its
+     fallback picture. */
+  (function models() {
+    const figs = $$('.m3d[data-model]');
+    if (!figs.length) return;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const mix = (a, b, t) => a + (b - a) * t;
+    const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const px = n => (Math.round(n * 100) / 100) + 'px';
+    const t3 = (x, y, z) => 'translate3d(' + px(x) + ',' + px(y) + ',' + px(z) + ')';
+
+    function el(cls, parent, html) {
+      const node = document.createElement('div');
+      node.className = cls;
+      if (html) node.innerHTML = html;
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+    /* A box centred on its own origin: each face is sized, centred, turned
+       to its side and pushed out by half the box. */
+    const SIDES = {
+      front: (w, h, d) => [w, h, 'translateZ(' + px(d / 2) + ')'],
+      back: (w, h, d) => [w, h, 'rotateY(180deg) translateZ(' + px(d / 2) + ')'],
+      right: (w, h, d) => [d, h, 'rotateY(90deg) translateZ(' + px(w / 2) + ')'],
+      left: (w, h, d) => [d, h, 'rotateY(-90deg) translateZ(' + px(w / 2) + ')'],
+      top: (w, h, d) => [w, d, 'rotateX(90deg) translateZ(' + px(h / 2) + ')'],
+      bottom: (w, h, d) => [w, d, 'rotateX(-90deg) translateZ(' + px(h / 2) + ')']
+    };
+    function box(parent, cls, w, h, d, sides) {
+      const b = el('m3d-box ' + cls, parent);
+      b.faces = {};
+      (sides || 'front back right left top').split(' ').forEach(side => {
+        const [fw, fh, turn] = SIDES[side](w, h, d);
+        const f = el('m3d-face f-' + side, b);
+        f.style.width = px(fw); f.style.height = px(fh);
+        f.style.transform = 'translate(-50%,-50%) ' + turn;
+        b.faces[side] = f;
+      });
+      return b;
+    }
+    /* A flat sheet centred at a point: the ground, glass, the RTT sheet. */
+    function plane(parent, cls, w, h, transform, html) {
+      const p = el('m3d-plane ' + cls, parent, html);
+      p.style.width = px(w); p.style.height = px(h);
+      p.style.transform = 'translate(-50%,-50%) ' + transform;
+      return p;
+    }
+    /* A label that always faces the camera, anchored by its pin. */
+    function face(node, x, y, z, cam) {
+      node.style.transform = t3(x, y, z) + ' rotateY(' + (-cam.yaw).toFixed(2) + 'deg) rotateX(' +
+        (-cam.pitch).toFixed(2) + 'deg) translate(-50%, calc(-100% - 26px))';
+    }
+
+    /* ------------------------------------------------------------ stage --- */
+    function stage(fig, cfg) {
+      const view = $('.m3d-stage', fig);
+      const world = el('m3d-world', view);
+      const pose = Object.assign({}, cfg.pose);     // eased toward goal
+      const goal = Object.assign({}, cfg.pose);
+      const user = { yaw: 0, pitch: 0, v: 0 };
+      const cam = { yaw: cfg.from.yaw, pitch: cfg.from.pitch };
+      const api = { view, world, goal, cam, tick: null, tap: null, kick, time: 0 };
+      let k = 1, raf = 0, last = -1, intro = -1, inView = false, drag = null;
+
+      function size() {
+        k = (view.clientWidth || cfg.width) / cfg.width;
+        view.style.perspective = px(cfg.persp * k);
+      }
+      function draw() {
+        const e = intro < 0 ? 0 : easeInOut(clamp((api.time - intro) / 2, 0, 1));
+        const sway = Math.sin(api.time * 2 * Math.PI / cfg.swayPeriod) * cfg.sway * e;
+        cam.yaw = mix(cfg.from.yaw, pose.yaw + user.yaw + sway, e);
+        cam.pitch = clamp(mix(cfg.from.pitch, pose.pitch + user.pitch, e), -89, -2);
+        const s = (k * pose.zoom).toFixed(4);
+        world.style.transform = 'translate3d(' + px((pose.ox || 0) * k) + ',' + px(pose.oy * k) + ',0) scale3d(' + s + ',' + s + ',' + s +
+          ') rotateX(' + cam.pitch.toFixed(3) + 'deg) rotateY(' + cam.yaw.toFixed(3) + 'deg)';
+      }
+      function frame(now) {
+        raf = 0;
+        const t = (typeof now === 'number' ? now : performance.now()) / 1000;
+        const dt = last < 0 ? 0 : clamp(t - last, 0, 0.05);
+        last = t;
+        api.time += dt;
+        const f = 1 - Math.exp(-dt * 2.4);
+        ['yaw', 'pitch', 'zoom', 'ox', 'oy'].forEach(p => { pose[p] += ((goal[p] || 0) - (pose[p] || 0)) * f; });
+        if (!drag) {
+          user.yaw = clamp(user.yaw + user.v * dt, -80, 80);
+          user.v *= Math.exp(-dt * 3.2);
+        }
+        if (api.tick) api.tick(dt, api.time);
+        draw();
+        if (running()) raf = requestAnimationFrame(frame);
+      }
+      function running() { return inView && !motion.hidden; }
+      function kick() {
+        if (running() && !raf) { last = -1; raf = requestAnimationFrame(frame); }
+      }
+
+      /* Drag to turn: sideways turns it, and with a mouse, up and down tips it.
+         On touch screens vertical swipes still scroll the page. */
+      view.addEventListener('pointerdown', e => {
+        if (e.button > 0) return;
+        drag = { x: e.clientX, y: e.clientY, yaw: user.yaw, pitch: user.pitch, moved: false, lx: e.clientX, lt: e.timeStamp, v: 0, mouse: e.pointerType === 'mouse' };
+        try { view.setPointerCapture(e.pointerId); } catch (err) { /* older engines */ }
+      });
+      view.addEventListener('pointermove', e => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 6) { drag.moved = true; view.classList.add('grabbing'); }
+        if (!drag.moved) return;
+        user.yaw = clamp(drag.yaw + dx * 0.42, -80, 80);
+        if (drag.mouse) user.pitch = clamp(drag.pitch - dy * 0.3, -40, 22);
+        const span = Math.max(1, e.timeStamp - drag.lt);
+        drag.v = mix(drag.v, (e.clientX - drag.lx) * 0.42 / span * 1000, 0.5);
+        drag.lx = e.clientX; drag.lt = e.timeStamp;
+        kick();
+      });
+      function release(e) {
+        if (!drag) return;
+        const tapped = e.type === 'pointerup' && !drag.moved;
+        user.v = drag.moved ? clamp(drag.v, -260, 260) : 0;
+        drag = null;
+        view.classList.remove('grabbing');
+        if (tapped && api.tap) api.tap();
+        kick();
+      }
+      view.addEventListener('pointerup', release);
+      view.addEventListener('pointercancel', release);
+      view.addEventListener('lostpointercapture', release);
+
+      size();
+      if ('ResizeObserver' in window) new ResizeObserver(() => { size(); draw(); }).observe(view);
+      else window.addEventListener('resize', () => { size(); draw(); });
+      document.addEventListener('pf:motion', kick);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(entries => entries.forEach(en => {
+          inView = en.isIntersecting;
+          /* fold up once a third of it is on screen */
+          if (inView && intro < 0 && !(en.intersectionRatio < 0.3)) intro = api.time;
+          kick();
+        }), { threshold: [0, 0.3] }).observe(view);
+      } else {
+        inView = true; intro = 0;
+      }
+      api.draw = draw;
+      return api;
+    }
+
+    /* ------------------------------------------------------ the testbed --- */
+    /* A sender, one bottleneck queue with a hidden discipline, a receiver
+       returning ACKs, and the round-trip time traced on a sheet behind. The
+       delay follows curves drawn after the testbed captures (FIFO's plateau,
+       RED's noisy shelf, CoDel's arches); the packets are paced to match. */
+    function buildQueue(fig) {
+      const st = stage(fig, {
+        width: 640, persp: 1500, sway: 7, swayPeriod: 16,
+        from: { yaw: 0, pitch: -88 }, pose: { yaw: -14, pitch: -31, zoom: 1.06, ox: 0, oy: 52 }
+      });
+      const w = st.world;
+      const RUNS = ['FIFO', 'RED', 'CoDel'], RUN = 13, NAME_AT = 6.5;
+      const CAP = 12, CUBE = 11, SLOT = 13.5, HEAD = 82, ENTRY = HEAD - CAP * SLOT + 4;
+      const SEND = -174, RECV = 174, ACK_Z = 70, GATE = 100;
+      const BIN = { x0: -34, x1: 40, z0: -92, z1: -56 };
+
+      plane(w, 'm3d-ground wide', 700, 420, 'rotateX(90deg)');
+      /* the drawing on the pad: lanes, the router's outline, the drop tray */
+      const sx = x => x + 350, sz = z => z + 210;
+      plane(w, 'm3d-ink', 700, 420, 'translateY(-0.6px) rotateX(90deg)',
+        '<svg viewBox="0 0 700 420" aria-hidden="true" focusable="false">' +
+        '<rect class="mi-box" x="' + sx(-96) + '" y="' + sz(-28) + '" width="214" height="56" rx="4"/>' +
+        '<rect class="mi-bin" x="' + sx(BIN.x0) + '" y="' + sz(BIN.z0) + '" width="' + (BIN.x1 - BIN.x0) + '" height="' + (BIN.z1 - BIN.z0) + '" rx="3"/>' +
+        '<text class="mi-t" x="' + sx(BIN.x0 - 8) + '" y="' + sz(-70) + '" text-anchor="end">drops</text>' +
+        '<path class="mi-lane" d="M' + sx(SEND) + ' ' + sz(0) + 'H' + sx(ENTRY) + 'M' + sx(GATE + 6) + ' ' + sz(0) + 'H' + sx(RECV) + '"/>' +
+        '<path class="mi-arrow" d="M' + sx(-140) + ' ' + sz(-5) + 'l6 5-6 5M' + sx(140) + ' ' + sz(-5) + 'l6 5-6 5"/>' +
+        '<path class="mi-ack" d="M' + sx(RECV) + ' ' + sz(ACK_Z) + 'H' + sx(SEND) + '"/>' +
+        '<path class="mi-arrow ack" d="M' + sx(6) + ' ' + sz(ACK_Z - 5) + 'l-6 5 6 5"/>' +
+        '<text class="mi-t" x="' + sx(-92) + '" y="' + sz(46) + '">bottleneck, Linux tc: discipline hidden</text>' +
+        '<text class="mi-t" x="' + sx(20) + '" y="' + sz(ACK_Z + 22) + '">ACKs back to the sender</text>' +
+        '</svg>');
+
+      /* the two hosts: paper blocks with their names on the front */
+      [[SEND - 46, 'Sender', 'C client'], [RECV + 46, 'Receiver', 'C server']].forEach(([x, name, sub]) => {
+        const b = box(w, 'm-solid', 92, 66, 132);
+        b.style.transform = t3(x, -33, 22);
+        b.faces.front.innerHTML = '<span class="m-name">' + name + '</span><span class="m-sub">' + sub + '</span>';
+        const side = x < 0 ? b.faces.right : b.faces.left;
+        side.innerHTML = '<i class="m-port" style="left:' + (x < 0 ? 44 : 88) + 'px"></i><i class="m-port" style="left:' + (x < 0 ? 114 : 18) + 'px"></i>';
+      });
+      /* the router's queue: a glass trough, and the gate packets leave by */
+      const len = GATE - ENTRY;
+      plane(w, 'm-glass', len, 20, t3(ENTRY + len / 2, -10, -10.5));
+      plane(w, 'm-glass', len, 20, t3(ENTRY + len / 2, -10, 10.5));
+      [-17, 17].forEach(z => { box(w, 'm-solid', 8, 36, 8).style.transform = t3(GATE, -18, z); });
+      box(w, 'm-solid', 12, 7, 46).style.transform = t3(GATE, -39.5, 0);
+      /* the sheet the round-trip times are traced on */
+      const SW = 540, SH = 120;
+      const sheet = plane(w, 'm-sheet', SW, SH, t3(0, -SH / 2 - 4, -150));
+      box(w, 'm-solid', SW + 8, 4, 10).style.transform = t3(0, -2, -150);
+      const NS = 'http://www.w3.org/2000/svg';
+      sheet.innerHTML = '<svg viewBox="0 0 ' + SW + ' ' + SH + '" aria-hidden="true" focusable="false">' +
+        '<path class="ms-grid" d="M22 30H' + (SW - 14) + 'M22 56H' + (SW - 14) + 'M22 82H' + (SW - 14) + '"/>' +
+        '<path class="ms-base" d="M22 22V106H' + (SW - 14) + '"/>' +
+        '<text class="ms-h" x="30" y="16">Round-trip time at the sender</text>' +
+        '<text class="ms-t" x="' + (SW - 14) + '" y="117" text-anchor="end">time</text>' +
+        '<text class="ms-verdict" x="' + (SW - 14) + '" y="16" text-anchor="end"><tspan class="ms-t">discipline</tspan> <tspan class="ms-v">?</tspan></text>' +
+        '<g class="ms-olds"></g><path class="ms-now" d=""/></svg>';
+      const nowPath = sheet.querySelector('.ms-now'), olds = sheet.querySelector('.ms-olds');
+      const PX0 = 24, PX1 = SW - 18, PY0 = 104, PH = 80;
+      /* the verdict, in the sheet's corner: hidden until the trace gives it away */
+      const verdict = sheet.querySelector('.ms-verdict');
+      const tagSub = verdict.firstChild, tagName = verdict.lastChild;
+
+      /* tokens: packets (which can become drops) and ACKs, from fixed pools */
+      function pool(n, cls, size) {
+        return Array.from({ length: n }, () => {
+          const b = box(w, cls, size, size, size);
+          b.hidden = true;
+          return { el: b, on: false };
+        });
+      }
+      const pkts = pool(44, 'm-pkt', CUBE), acks = pool(14, 'm-ack', 7);
+      function take(list) {
+        const p = list.find(item => !item.on);
+        if (!p) return null;
+        p.on = true; p.el.hidden = false;
+        return p;
+      }
+      function free(p) { p.on = false; p.el.hidden = true; p.el.classList.remove('is-drop'); }
+
+      const ARCHES = [[4.7, 0.74], [3.9, 0.45], [3.9, 0.43], [3.9, 0.42]];
+      const wobble = t => 0.5 * Math.sin(t * 5.3) + 0.3 * Math.sin(t * 11.7 + 1) + 0.2 * Math.sin(t * 23.1 + 2);
+      function curve(kind, t) {
+        const ramp = t => 0.03 + t / 2.9;
+        if (kind === 'FIFO') return Math.min(1, ramp(t)) - 0.006 * Math.abs(Math.sin(t * 17));
+        if (kind === 'RED') return Math.min(ramp(t), 0.6 + 0.07 * wobble(t));
+        let a = 0;
+        for (const [span, peak] of ARCHES) {
+          if (t < a + span) return Math.min(ramp(t - a), 0.03 + peak * Math.sin(Math.PI * (t - a) / span));
+          a += span;
+          if (t < a + 0.24) return 0.03 + 0.04 * Math.sin(Math.PI * (t - a) / 0.24);   // the notch
+          a += 0.24;
+        }
+        return 0.03;
+      }
+
+      let run = 0, rt = 0, named = false, nextArr = 0, nextSrv = 0.3, nextDrop = 0, clock = 0;
+      let points = [], lastSample = -1;
+      const queue = [];
+      function drop(p, delay) {
+        p.st = 'drop'; p.t0 = clock + (delay || 0);
+        p.from = { x: p.x, y: p.y, z: p.z };
+        p.to = { x: mix(BIN.x0 + 8, BIN.x1 - 8, Math.random()), z: mix(BIN.z0 + 8, BIN.z1 - 8, Math.random()) };
+        p.spin = (Math.random() < 0.5 ? -1 : 1) * (200 + Math.random() * 260);
+        p.el.classList.add('is-drop');
+      }
+      function reslot() { queue.forEach((p, i) => { p.slot = i; }); }
+      function setTag(name, sub, isNamed) {
+        tagName.textContent = name; tagSub.textContent = sub;
+        verdict.classList.toggle('named', isNamed);
+      }
+      function newRun(next) {
+        /* replacing the qdisc flushes the queue; the trace starts again */
+        queue.forEach((p, i) => drop(p, i * 0.035));
+        queue.length = 0;
+        if (next === 0) olds.textContent = '';
+        else if (points.length > 1) {
+          const old = document.createElementNS(NS, 'path');
+          old.setAttribute('class', 'ms-old');
+          old.setAttribute('d', nowPath.getAttribute('d'));
+          const end = points[points.length - 1];
+          const label = document.createElementNS(NS, 'text');
+          label.setAttribute('class', 'ms-t');
+          label.setAttribute('x', String(PX1 - 2)); label.setAttribute('y', String(Math.max(30, end[1] - 6)));
+          label.setAttribute('text-anchor', 'end');
+          label.textContent = RUNS[run];
+          olds.appendChild(old); olds.appendChild(label);
+        }
+        run = next; rt = 0; named = false; points = []; lastSample = -1;
+        nowPath.setAttribute('d', '');
+        setTag('?', 'discipline', false);
+      }
+      function render(p, extra) { p.el.style.transform = t3(p.x, p.y, p.z) + (extra || ''); }
+
+      st.tick = (dt) => {
+        clock += dt; rt += dt;
+        if (rt >= RUN) newRun((run + 1) % RUNS.length);
+        const kind = RUNS[run], d = curve(kind, rt), target = d * CAP;
+        if (!named && rt >= NAME_AT) { named = true; setTag(kind, 'named by DTW:', true); }
+
+        nextArr -= dt;
+        if (nextArr <= 0) {
+          nextArr += 0.13 * (0.85 + Math.random() * 0.3);
+          const p = take(pkts);
+          if (p) Object.assign(p, { st: 'up', x: SEND + CUBE / 2, y: -CUBE / 2, z: 0 });
+        }
+        nextSrv -= dt;
+        if (nextSrv <= 0) {
+          nextSrv += 0.27;
+          const head = queue[0];
+          if (head && Math.abs(head.x - HEAD) < 3) { queue.shift(); head.st = 'down'; reslot(); }
+        }
+        /* CoDel drops from the head while the delay has been above target */
+        if (kind === 'CoDel' && queue.length > target + 1.5) {
+          nextDrop -= dt;
+          if (nextDrop <= 0) {
+            nextDrop = 0.14;
+            const head = queue.shift();
+            if (head) { drop(head); reslot(); }
+          }
+        } else nextDrop = 0;
+
+        pkts.forEach(p => {
+          if (!p.on) return;
+          if (p.st === 'up') {
+            p.x += 240 * dt;
+            if (p.x >= ENTRY) {
+              const room = queue.length < Math.min(CAP, Math.ceil(target));
+              const early = kind === 'RED' && queue.length >= 3 && Math.random() < 0.12;
+              if (room && !early) { queue.push(p); p.st = 'q'; reslot(); } else drop(p);
+            }
+            render(p);
+          } else if (p.st === 'q') {
+            const to = HEAD - p.slot * SLOT;
+            p.x = p.x < to ? Math.min(to, p.x + 240 * dt) : Math.max(to, p.x - 240 * dt);
+            render(p);
+          } else if (p.st === 'down') {
+            p.x += 210 * dt;
+            if (p.x >= RECV - CUBE / 2) {
+              free(p);
+              const a = take(acks);
+              if (a) Object.assign(a, { x: RECV - 4, y: -3.5, z: ACK_Z });
+            } else render(p);
+          } else if (p.st === 'drop') {
+            const u = (clock - p.t0) / 0.62;
+            if (u < 0) return;
+            const e = Math.min(1, u);
+            p.x = mix(p.from.x, p.to.x, e); p.z = mix(p.from.z, p.to.z, e);
+            p.y = mix(p.from.y, -CUBE / 2, e) - 46 * Math.sin(Math.PI * e);
+            const spin = 'rotateX(' + (p.spin * Math.min(u, 1) * 0.62).toFixed(1) + 'deg) rotateZ(' + (p.spin * 0.4 * Math.min(u, 1)).toFixed(1) + 'deg)';
+            if (u >= 2.6) { free(p); return; }
+            const shrink = u > 1.9 ? Math.max(0.01, 1 - (u - 1.9) / 0.7) : 1;
+            render(p, ' ' + spin + ' scale3d(' + shrink.toFixed(3) + ',' + shrink.toFixed(3) + ',' + shrink.toFixed(3) + ')');
+          }
+        });
+        acks.forEach(a => {
+          if (!a.on) return;
+          a.x -= 270 * dt;
+          if (a.x <= SEND + 4) free(a); else render(a);
+        });
+
+        /* trace the round-trip time */
+        if (rt - lastSample >= 0.05 || lastSample < 0) {
+          lastSample = rt;
+          points.push([PX0 + (PX1 - PX0) * rt / RUN, PY0 - PH * d]);
+          nowPath.setAttribute('d', 'M' + points.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L'));
+        }
+      };
+      const swap = () => { newRun((run + 1) % RUNS.length); st.kick(); };
+      const btn = $('.m3d-swap', fig);
+      if (btn) btn.addEventListener('click', swap);
+      st.draw();
+    }
+
+    /* --------------------------------------------------------- the NAS --- */
+    /* The DS925+ at 1.15 px to the millimetre. Click it (or use the
+       switch) to slide the two 18 TB drives out of bays 1 and 2, then to
+       turn it over and lift the 2 TB SSD out of its M.2 slot. */
+    function buildNas(fig) {
+      const POSES = {
+        closed: { yaw: -32, pitch: -17, zoom: 1, ox: 0, oy: 64 },
+        drives: { yaw: -36, pitch: -19, zoom: 0.8, ox: 78, oy: 70 },
+        ssd: { yaw: -30, pitch: -20, zoom: 0.84, ox: -24, oy: 100 }
+      };
+      const st = stage(fig, { width: 640, persp: 1700, sway: 6, swayPeriod: 14, from: { yaw: 0, pitch: -3 }, pose: POSES.closed });
+      const w = st.world;
+      const W = 230, H = 190, D = 250;
+      plane(w, 'm3d-ground', 760, 640, 'rotateX(90deg)');
+      const shadow = plane(w, 'nas-shadow', 330, 360, '');
+      shadow.style.transform = '';   // placed by the stylesheet, which moves it with the NAS
+      const nas = el('m3d-group nas', w);
+      const body = box(nas, 'nas-body', W, H, D, 'front back right left top bottom');
+      const leds = [['status', 'STATUS', true], ['disk d1', 'DISK 1', true], ['disk d2', 'DISK 2', true], ['d3', 'DISK 3', false], ['d4', 'DISK 4', false]]
+        .map(([cls, text, lit], i) => '<span class="nas-led ' + cls + (lit ? ' lit' : '') + '" style="top:' + (i * 12) + 'px"><em>' + text + '</em><i></i></span>').join('');
+      body.faces.front.innerHTML = '<i class="nas-plate"></i>' +
+        [0, 1, 2, 3].map(i => '<i class="nas-slot" style="left:' + (12 + i * 37.5) + 'px"></i>').join('') +
+        '<i class="nas-lip"></i><div class="nas-col">' + leds + '<i class="nas-usb"></i><i class="nas-power"></i><span class="nas-model">DS925+</span></div>';
+      body.faces.right.innerHTML = '<span class="nas-logo">Synology</span>';
+      body.faces.left.innerHTML = '<span class="nas-logo">Synology</span>';
+      body.faces.bottom.innerHTML = '<i class="nas-vents"></i><i class="nas-recess" style="left:' + (W / 2 + 14 - 58) + 'px;top:' + (D / 2 - 52 - 30) + 'px;width:116px;height:60px"></i>';
+      /* the bays: drives in 1 and 2, blank trays in 3 and 4 */
+      for (let i = 0; i < 4; i++) {
+        const bay = el('m3d-group nas-bay bay-' + i + (i < 2 ? ' has-drive' : ''), nas);
+        bay.style.transform = t3(-W / 2 + 12 + i * 37.5 + 17.5, -H / 2 + 14 + 76, D / 2);
+        const show = el('m3d-group nas-show', el('m3d-group nas-slide', bay));
+        box(show, 'nas-tray', 34, 150, 5, 'front right left top bottom').style.transform = t3(0, 0, 2.5);
+        if (i > 1) continue;
+        const hdd = box(show, 'nas-hdd', 26, 112, 166, 'back right left top bottom');
+        hdd.style.transform = t3(0, 14, -83);
+        hdd.faces.right.innerHTML = '<div class="hdd-label"><b>EXOS</b><span class="cap18">18 TB</span><span class="fine">3.5-inch enterprise hard drive</span><i></i></div>';
+        hdd.faces.back.innerHTML = '<i class="hdd-sata" style="top:18px;height:22px"></i><i class="hdd-sata" style="top:46px;height:12px"></i>';
+      }
+      /* the underside: feet, and the M.2 slot under its cover */
+      const under = el('m3d-group nas-under', nas);
+      under.style.transform = 'rotateX(-90deg) translateZ(' + px(H / 2) + ')';
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => {
+        box(under, 'nas-foot', 22, 22, 5, 'front right left top bottom').style.transform = t3(sx * (W / 2 - 24), sy * (D / 2 - 26), 2.5);
+      });
+      const cover = box(under, 'nas-cover', 112, 56, 2, 'front right left top bottom');
+      const ssd = box(under, 'nas-ssd', 92, 24, 2, 'front back right left top bottom');
+      ssd.faces.front.innerHTML = '<b>2 TB</b>M.2 SSD';
+
+      const notes = {
+        closed: 'Click the NAS to open it. Drag to turn it.',
+        drives: 'Bays 1 and 2: two 18 TB Exos drives in SHR-1, so either one can fail.',
+        ssd: 'Underneath: the 2 TB SSD in the M.2 slot, where the containers are deployed.'
+      };
+      const labels = {
+        drives: el('m3d-label', w, '<b>Two 18 TB Exos drives</b>SHR-1 on Btrfs: either one can fail'),
+        ssd: el('m3d-label', w, '<b>2 TB SSD, M.2 slot</b>Holds the container deployments')
+      };
+      const ANCHOR = { drives: [-100, -226, 208], ssd: [14, -214, 186] };
+      const buttons = $$('[data-nas]', fig), note = $('.m3d-note', fig);
+
+      /* each change runs in steps, undoing what is open before opening more */
+      const ORDER = ['out', 'fan', 'lift', 'turn', 'open', 'ssd'];
+      const STEP = { out: 760, fan: 560, lift: 520, turn: 900, open: 430, ssd: 620 };
+      const WANT = { closed: [], drives: ['out', 'fan'], ssd: ['lift', 'turn', 'open', 'ssd'] };
+      let state = 'closed', timer = 0;
+      function step() {
+        const want = WANT[state];
+        const raised = ORDER.filter(f => nas.classList.contains(f));
+        const lower = raised.filter(f => want.indexOf(f) < 0).pop();
+        const flag = lower || ORDER.find(f => want.indexOf(f) >= 0 && !nas.classList.contains(f));
+        if (!flag) return;
+        nas.classList.toggle(flag, !lower);
+        shadow.classList.toggle('lift', nas.classList.contains('lift') && !nas.classList.contains('turn'));
+        shadow.classList.toggle('turn', nas.classList.contains('turn'));
+        labels.drives.classList.toggle('on', nas.classList.contains('fan'));
+        labels.ssd.classList.toggle('on', nas.classList.contains('ssd'));
+        timer = setTimeout(step, STEP[flag]);
+      }
+      function go(next) {
+        if (!WANT[next]) return;
+        state = next;
+        clearTimeout(timer);
+        Object.assign(st.goal, POSES[next]);
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-nas') === next)));
+        if (note) note.textContent = notes[next];
+        fig.setAttribute('data-state', next);
+        step();
+        st.kick();
+      }
+      buttons.forEach(b => b.addEventListener('click', () => go(b.getAttribute('data-nas'))));
+      st.tap = () => go(state === 'closed' ? 'drives' : state === 'drives' ? 'ssd' : 'closed');
+
+      /* drive activity: the disk lights flicker while the drives are in */
+      const activity = $$('.nas-led.disk', body.faces.front);
+      let flick = 0;
+      st.tick = dt => {
+        flick -= dt;
+        if (flick <= 0) {
+          flick = 0.06 + Math.random() * 0.22;
+          activity.forEach(led => led.classList.toggle('blink', Math.random() < 0.35));
+        }
+        Object.keys(labels).forEach(key => {
+          const [x, y, z] = ANCHOR[key];
+          face(labels[key], x, y, z, st.cam);
+        });
+      };
+      fig.setAttribute('data-state', state);
+      st.draw();
+    }
+
+    const BUILD = { queue: buildQueue, nas: buildNas };
+    figs.forEach(fig => {
+      const build = BUILD[fig.getAttribute('data-model')];
+      const view = $('.m3d-stage', fig);
+      if (!build || !view) return;
+      try {
+        build(fig);
+        fig.classList.add('live');
+      } catch (err) {
+        view.textContent = '';   // keep the fallback picture
+      }
+    });
+  })();
+
   /* ============================== THE ROUTE ============================== */
   /* The career rail fills in brass as the reader moves down it, and each
      stop lights as the fill passes. It only listens to scroll while the

@@ -20,6 +20,11 @@ applies to every page, shared asset, inline script and stylesheet.
   route filling with the reader, the diagram drawing its wires, the menu and
   theme transitions, and the queue simulator (`FUN/AQMgame.html`), whose queue
   and round-trip charts redraw every frame for every visitor.
+- Preserve the selected-work 3D models Peter asked for on 3 December 2026: the
+  testbed model (folds up from a plan drawing, sways, streams packets through
+  the queue, drops them, and traces and names each discipline) and the NAS
+  model (folds up, sways, slides its two drives out, turns over to lift the
+  SSD out). Both turn when dragged and animate for every visitor.
 - Do not add a motion toggle, persist a low-motion setting, or replace the
   experience with a still frame as a generic accessibility/performance cleanup.
 - Keep legitimate fallbacks: no JavaScript, missing browser APIs, engine

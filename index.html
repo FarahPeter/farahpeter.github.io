@@ -151,13 +151,17 @@
       <p class="intro">Research, infrastructure and automation. Each project links to a longer write-up with the details.</p>
 
       <article class="case" aria-labelledby="case-aqm">
-        <figure class="case-fig print" data-develop>
-          <img class="wide" src="Files/images/journey/web/07-testbed-900.jpg"
-               srcset="Files/images/journey/web/07-testbed-900.jpg 900w, Files/images/journey/web/07-testbed-1600.jpg 1600w"
-               sizes="(max-width: 900px) calc(100vw - 60px), 620px"
-               width="1600" height="900" loading="lazy" decoding="async"
-               alt="Two desktop towers either side of a network switch on a worn wooden bench, terminals showing bitrate, queue-length and RTT measurements">
-          <figcaption><b>The testbed, 2025</b>Two hosts, one bottleneck between them, and a script asking the queue what it is.</figcaption>
+        <figure class="case-fig m3d" data-model="queue">
+          <div class="m3d-stage m3d-wide" role="img" aria-label="A 3D model of the testbed. A C client streams UDP packets into a bottleneck router whose queue discipline is hidden; the queue fills, drains and drops packets, the server returns acknowledgements, and the round-trip time traced on a sheet behind gives the discipline away. The model cycles through FIFO, RED and CoDel."></div>
+          <div class="print m3d-fallback">
+            <img class="chart" src="Files/images/Blog/AQMResearche/RTTtracesAQMs.jpg" width="1623" height="841" loading="lazy" decoding="async"
+                 alt="Round-trip time traces through different queue disciplines over twenty seconds: a flat plateau, a noisy plateau and repeating arches">
+          </div>
+          <div class="m3d-bar">
+            <button type="button" class="btn-text m3d-swap">Swap the discipline</button>
+            <p class="cap">Drag the model to turn it.</p>
+          </div>
+          <figcaption class="cap"><b>The testbed, in theory.</b> One flow, one bottleneck, and a queue whose rules you can only see in the round-trip times.</figcaption>
         </figure>
         <div class="case-text">
           <h3 id="case-aqm">Name that queue</h3>
@@ -175,19 +179,30 @@
       </article>
 
       <article class="case flip" aria-labelledby="case-nas">
-        <figure class="case-fig print" data-develop>
-          <picture>
-            <source type="image/webp" srcset="Files/images/Blog/NAS/NAS_main-900.webp 900w, Files/images/Blog/NAS/NAS_main-1600.webp 1600w" sizes="(max-width: 900px) calc(100vw - 60px), 620px">
-            <img class="four-three" src="Files/images/Blog/NAS/NAS_main-900.jpg" width="1600" height="1200" loading="lazy" decoding="async"
-                 alt="A four-bay Synology DS925+ on a wooden desk, green drive lights on, a router and access point behind it">
-          </picture>
-          <figcaption><b>Synology DS925+, Beirut</b>Eighteen terabytes twice over, snapshotting quietly in the corner of a room.</figcaption>
+        <figure class="case-fig m3d" data-model="nas">
+          <div class="m3d-stage m3d-four" role="img" aria-label="A 3D model of the four-bay Synology DS925+. It opens to show the two 18 TB Exos drives in bays one and two, and turns over to show the 2 TB SSD in the M.2 slot underneath, which holds the container deployments."></div>
+          <div class="print m3d-fallback">
+            <picture>
+              <source type="image/webp" srcset="Files/images/Blog/NAS/NAS_main-900.webp 900w, Files/images/Blog/NAS/NAS_main-1600.webp 1600w" sizes="(max-width: 900px) calc(100vw - 60px), 620px">
+              <img class="four-three" src="Files/images/Blog/NAS/NAS_main-900.jpg" width="1600" height="1200" loading="lazy" decoding="async"
+                   alt="A four-bay Synology DS925+ on a wooden desk, green drive lights on, a router and access point behind it">
+            </picture>
+          </div>
+          <div class="m3d-bar">
+            <div class="m3d-switch" role="group" aria-label="Show the NAS">
+              <button type="button" data-nas="closed" aria-pressed="true">Closed</button>
+              <button type="button" data-nas="drives" aria-pressed="false">Drives</button>
+              <button type="button" data-nas="ssd" aria-pressed="false">SSD</button>
+            </div>
+            <p class="cap m3d-note" aria-live="polite">Click the NAS to open it. Drag to turn it.</p>
+          </div>
+          <figcaption class="cap"><b>Synology DS925+, Beirut.</b> Eighteen terabytes twice over, snapshotting quietly in the corner of a room.</figcaption>
         </figure>
         <div class="case-text">
           <h3 id="case-nas">Production values at home</h3>
           <p class="desc">A NAS that backs up my phone photos and PC files and runs a handful of containerised apps.</p>
           <dl class="facts">
-            <dt>Built</dt><dd>Two 18 TB Exos drives in SHR-1 on Btrfs, daily snapshots kept 90 days and monthly ones kept a year, Docker apps, and Prometheus with Grafana.</dd>
+            <dt>Built</dt><dd>Two 18 TB Exos drives in SHR-1 on Btrfs, daily snapshots kept 90 days and monthly ones kept a year, Docker apps deployed from a 2 TB SSD, and Prometheus with Grafana.</dd>
             <dt>Result</dt><dd>Single-drive fault tolerance, instant rollback after a deletion, and remote access through one Cloudflare Zero Trust tunnel with no open ports.</dd>
             <dt>Tools</dt><dd>Synology DSM, Docker, Grafana, Cloudflare Zero Trust</dd>
           </dl>

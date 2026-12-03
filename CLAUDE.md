@@ -10,7 +10,7 @@ the regression checks. This file supplies additional project context.
 **Full motion is mandatory:** never introduce or re-enable reduced/low-motion
 modes, OS motion-preference gates, or animation suppression based on device
 capabilities, save-data, battery or inactivity. Keep the queue simulator,
-the CoDel trace and the interactions animated. Only an explicit new request from Peter
+the CoDel trace, the selected-work 3D models and the interactions animated. Only an explicit new request from Peter
 may change this policy; older audit recommendations do not override it. See
 `AGENTS.md` for legitimate fallbacks and the motion regression checks.
 
