@@ -1,9 +1,8 @@
 /* ==========================================================================
    Peter Farah — site.js ("Cedar")
-   Vanilla JS, no dependencies. Loaded by every root page; each module checks
-   for its own markup and does nothing elsewhere.
-
-   The older script.js is kept only for FUN/AQMgame.html.
+   Vanilla JS, no dependencies. Loaded by every page (the root pages and the
+   queue simulator in FUN/); each module checks for its own markup and does
+   nothing elsewhere. The simulator's own engine is inline in its page.
 
    Owner requirement (AGENTS.md): full motion for every visitor. Do not add
    OS, device, data-saving or inactivity gates. Only hidden tabs pause
@@ -281,29 +280,6 @@
       watch.setAttribute('data-toc', id);
       io.observe(watch);
     });
-  })();
-
-  /* ============================== HUB FILTER ============================== */
-  (function hubFilter() {
-    const buttons = $$('.filters button[data-filter]');
-    const tools = $$('.tool[data-tags]');
-    if (!buttons.length || !tools.length) return;
-    const status = $('#hub-count');
-    buttons.forEach(btn => btn.addEventListener('click', () => {
-      const value = btn.getAttribute('data-filter');
-      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-      let shown = 0;
-      tools.forEach(tool => {
-        const tags = (tool.getAttribute('data-tags') || '').split(',').map(s => s.trim());
-        const show = value === 'all' || tags.includes(value);
-        tool.hidden = !show;
-        if (show) shown++;
-      });
-      if (status) {
-        status.textContent = shown + (shown === 1 ? ' tool shown' : ' tools shown') +
-          (value === 'all' ? '' : ' for ' + btn.textContent.trim());
-      }
-    }));
   })();
 
   /* ============================== TELEMETRY ============================== */

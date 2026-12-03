@@ -48,3 +48,18 @@ serverV3.py
 Old/
 Old2/
 OLD3/
+
+# ---------------------------------------------------------------------------
+# FUN/ tools other than the queue simulator — local-only since December 2026.
+# The queue simulator (FUN/AQMgame.html) is the one tool published. The other
+# tools still load the pre-Cedar styles.css, script.js and the Inter,
+# Space Grotesk and JetBrains Mono fonts, so those stay on disk next to them,
+# untracked. No published page loads any of them.
+# ---------------------------------------------------------------------------
+FUN/*
+!FUN/AQMgame.html
+/styles.css
+/script.js
+Files/fonts/inter-*.woff2
+Files/fonts/jetbrains-mono-*.woff2
+Files/fonts/space-grotesk-*.woff2

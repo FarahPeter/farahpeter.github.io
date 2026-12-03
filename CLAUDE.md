@@ -9,7 +9,7 @@ the regression checks. This file supplies additional project context.
 
 **Full motion is mandatory:** never introduce or re-enable reduced/low-motion
 modes, OS motion-preference gates, or animation suppression based on device
-capabilities, save-data, battery or inactivity. Keep Journey scrollytelling,
+capabilities, save-data, battery or inactivity. Keep the queue simulator,
 the CoDel trace and the interactions animated. Only an explicit new request from Peter
 may change this policy; older audit recommendations do not override it. See
 `AGENTS.md` for legitimate fallbacks and the motion regression checks.
@@ -24,11 +24,11 @@ may change this policy; older audit recommendations do not override it. See
 ## Things worth knowing before editing
 
 1. **Archived dirs — `Old/`, `Old2/`, `OLD3/`** are old snapshots. Not part of the live site, and **not in the repo** — they are gitignored and exist only on Peter's machine.
-2. **`FUN/`** holds standalone single-file browser tools. Only `FUN/AQMgame.html` is live and maintained (the "AQM Network Visualizer"); the rest are low-priority.
-3. **`server.py`, `serverV2.py`, `serverV3.py`** are Flask analytics apps that run on Peter's home server (never on GitHub Pages). **`serverV3.py` is live**: the `telemetry` module in `site.js` (and in the legacy `script.js` that the AQM tool loads) posts heartbeats and clicks to it via `https://hook.peterfarah.com`. `server.py` / `serverV2.py` are superseded. All three are kept on purpose — don't delete them — but they are **gitignored**, so they live on Peter's machine only and are never published to the public repo.
+2. **`FUN/`** — only `FUN/AQMgame.html`, the **queue simulator**, is in the repo: live, maintained, in Cedar, and linked from the nav. The other single-file tools there are **local-only and gitignored** (since December 2026), together with the pre-Cedar `styles.css`, `script.js` and the Inter, Space Grotesk and JetBrains Mono fonts that they load. Don't delete or publish them.
+3. **`server.py`, `serverV2.py`, `serverV3.py`** are Flask analytics apps that run on Peter's home server (never on GitHub Pages). **`serverV3.py` is live**: the `telemetry` module in `site.js` posts heartbeats and clicks to it via `https://hook.peterfarah.com`. `server.py` / `serverV2.py` are superseded. All three are kept on purpose — don't delete them — but they are **gitignored**, so they live on Peter's machine only and are never published to the public repo.
 4. **`server.html` ≠ `server*.py`.** `server.html` is the public "Homelab" page (formerly the Service Access Panel); the `.py` files are the unrelated telemetry backend.
 5. **`llms.txt`** is a deliberate public-facing site feature (an AI-crawler easter-egg about the owner), not developer documentation.
-6. **Shared files hit every page.** `site.css` and `site.js` are loaded by every root page, so a change there affects all of them. `styles.css` and `script.js` are the pre-Cedar design, kept unchanged only because `FUN/AQMgame.html` loads them.
+6. **Shared files hit every page.** `site.css` and `site.js` are loaded by every page, the queue simulator included, so a change there affects all of them.
 7. **Design tokens.** The look ("Cedar", December 2026) comes from the tokens in `site.css`: sage engineering-pad paper by day, cedar green by evening, brass for lines and marks; Zilla Slab for headings, Fira Sans for reading, Fira Code only in code. Two themes, Day (`light`) and Evening (`dark`); the first visit follows the system setting.
 8. **Commented-out blocks are often intentional** — several pages park features in comments.
 9. **No build step.** No bundler, framework, or package manager. Test by opening the HTML or running a simple static server.
@@ -49,11 +49,11 @@ font preloads and `site.css`. Copy an existing page's head when adding a new one
 
 ## Repo at a glance
 ```
-index.html  journey.html  blog.html  fun.html  server.html  privacy.html  404.html   ← pages (root)
-site.css  site.js                                         ← shared by every root page (Cedar)
-styles.css  script.js                                     ← legacy, only for FUN/AQMgame.html
+index.html  blog.html  server.html  privacy.html  404.html ← pages (root)
+FUN/AQMgame.html                                           ← the queue simulator (the one tracked FUN/ file)
+site.css  site.js                                          ← shared by every page (Cedar)
 Files/                                                     ← CV, images (+ og/ cards, icons/), fonts/
-FUN/AQMgame.html                                           ← live tool (rest of FUN/: standalone)
+FUN/*  styles.css  script.js  old fonts                    ← other tools + their legacy files (local-only, gitignored)
 sitemap.xml  robots.txt  llms.txt  CNAME  site.webmanifest ← SEO / config
 server.py  serverV2.py  serverV3.py                        ← Flask telemetry (local-only, gitignored)
 docs/                                                      ← project context + architecture

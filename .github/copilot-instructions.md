@@ -5,7 +5,7 @@ full-motion requirement and the regression-check commands.
 
 Never add or restore reduced/low-motion modes, motion-preference media gates,
 or animation suppression based on devices, save-data, battery or inactivity.
-Keep full animations and Journey scrollytelling enabled. Only a new explicit
+Keep full animations enabled, including the queue simulator. Only a new explicit
 request from Peter may change this policy; historical audits do not override it.
 Preserve the motion regression tests and workflow.
 
