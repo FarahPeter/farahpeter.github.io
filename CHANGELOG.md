@@ -8,6 +8,36 @@ deployed state.
 
 ## [Unreleased]
 
+### Changed: the queue simulator and the research page join Cedar; Journey, the Hub and the other tools leave (3 December 2026)
+
+At the owner's request, the remaining pages now match the Cedar home page and
+the site loses the pages he no longer wants.
+
+- **Queue simulator** (`FUN/AQMgame.html`, formerly the AQM Network
+  Visualizer). Rebuilt in Cedar on `site.css` and `site.js`, with the shared
+  header, menu and footer, and a place in the main nav as "Simulator". The
+  algorithm picker, queue and round-trip charts, stats, controls and an index
+  card for each algorithm follow the Day and Evening themes; the charts draw in
+  brass at the screen's pixel density. The simulation itself (the seven
+  algorithm classes, the timing and the descriptions) is unchanged, and it
+  still animates every frame for every visitor. New share card `og-sim`.
+- **Research.** Opens like the home page: a hero with the lecture-hall print
+  and "The finding" index card, then the CoDel trace. The old list of
+  write-ups is gone; the "On this page" map lists them.
+- **Removed.** `journey.html` and the Interactive Hub (`fun.html`), with their
+  share cards. Journey's three unused photos (the lecture hall, the wing,
+  Barcelona) join the home page's "Along the way" strip, now eleven prints.
+  The nav's Journey slot goes to the simulator; the footer's Hub link becomes
+  "Queue simulator"; the 404 page offers the simulator in place of Journey.
+- **Local-only.** The other 22 tools in `FUN/` leave the repository but stay on
+  the owner's machine, gitignored, together with the pre-Cedar `styles.css`,
+  `script.js` and the Inter, Space Grotesk and JetBrains Mono fonts they load.
+  The CI syntax check no longer looks for `script.js`.
+- **Checks.** The Journey and Hub tests give way to tests for the research
+  hero, the simulator (frame loop, algorithm picker, pause, load slider) and a
+  check that every local link and asset on a published page resolves (25
+  tests).
+
 ### Changed: Cedar, a ground-up redesign (3 December 2026)
 
 Every root page is rebuilt on a new design approved by the owner: cozy and

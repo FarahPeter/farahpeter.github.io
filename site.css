@@ -4,8 +4,8 @@
    few things that should catch the eye. Zilla Slab carries the voice, Fira
    Sans does the reading, Fira Code appears only inside code blocks.
 
-   Loaded by every root page. The older styles.css is kept only for
-   FUN/AQMgame.html and is not part of this design.
+   Loaded by every page: the root pages and the queue simulator
+   (FUN/AQMgame.html), which adds its own layout in an inline <style>.
    ========================================================================== */
 
 /* -------------------------------------------------------------- fonts --- */
@@ -331,6 +331,7 @@ html.js .print.armed.developed img { filter: none; transition: filter 2.4s cubic
   font-size: clamp(64px, 10vw, 148px); line-height: .9; letter-spacing: -.025em; color: var(--head);
 }
 .hero-name span { display: block; }
+.hero-title { font-size: clamp(60px, 8.4vw, 124px); } /* a page's one-word title in the home hero (Research) */
 .hero-lede {
   margin-top: 10px; max-width: 20em;
   font-family: var(--font-slab); font-weight: 400;
@@ -508,12 +509,6 @@ html.js .diagram.armed.drawn .dg-thin, html.js .diagram.armed.drawn .dg-edge { o
 .page-intro { margin-top: 22px; max-width: 32em; font-size: 20px; line-height: 1.6; color: var(--ink-2); }
 
 /* ------------------------------------------------------- research --- */
-.post-index { list-style: none; margin: 40px 0 0; padding: 0; border-top: 1px solid var(--rule); }
-.post-index li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 40px; padding: 20px 0; border-bottom: 1px solid var(--rule); }
-.post-index a { font-family: var(--font-slab); font-weight: 600; font-size: 25px; line-height: 1.25; color: var(--head); text-decoration-color: var(--rule-strong); }
-.post-index a:hover { text-decoration-color: var(--brass); }
-.post-index span { flex: 1 1 360px; max-width: 34em; font-size: 17px; color: var(--ink-2); }
-
 .reading { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 72px; margin-top: 96px; }
 .toc { flex: 0 0 232px; position: sticky; top: 110px; max-height: calc(100vh - 130px); overflow-y: auto; font-size: 15px; line-height: 1.5; }
 .toc h2 { font-family: var(--font-sans); font-size: 15px; font-weight: 600; color: var(--muted); }
@@ -566,7 +561,7 @@ html.js .diagram.armed.drawn .dg-thin, html.js .diagram.armed.drawn .dg-edge { o
 .next .t { font-family: var(--font-slab); font-weight: 600; font-size: 26px; line-height: 1.2; color: var(--head); }
 .next:hover .t { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 2px; }
 
-/* -------------------------------------------- homelab and the hub --- */
+/* ---------------------------------------------------------- homelab --- */
 .panel-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px 64px; }
 .panel-row > div:first-child { flex: 1 1 560px; min-width: 0; }
 .probe {
@@ -590,6 +585,8 @@ html.js .diagram.armed.drawn .dg-thin, html.js .diagram.armed.drawn .dg-edge { o
 .svc-stat[data-state="fail"] { color: var(--warn); }
 .svc-stat[data-state="busy"] { color: var(--muted); }
 
+/* ------------------------------------------- filter-style buttons --- */
+/* The queue simulator's algorithm picker: one pressed button at a time. */
 .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
 .filters button {
   appearance: none; cursor: pointer; min-height: 44px; padding: 0 18px; border-radius: 6px;
@@ -599,13 +596,6 @@ html.js .diagram.armed.drawn .dg-thin, html.js .diagram.armed.drawn .dg-edge { o
 }
 .filters button:hover { border-color: var(--head); }
 .filters button[aria-pressed="true"] { background-color: var(--action); border-color: var(--action); color: var(--on-action); }
-.tool-list { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 0 64px; }
-.tool { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px 0 28px; border-top: 1px solid var(--rule); }
-.tool[hidden] { display: none; }
-.tool h2 { font-size: 24px; line-height: 1.2; }
-.tool .tags { font-size: 15px; color: var(--muted); }
-.tool p { font-size: 17px; line-height: 1.55; color: var(--ink-2); }
-.tool .featured { color: var(--brass-ink); font-weight: 600; font-size: 15px; }
 
 /* ---------------------------------------------------- simple pages --- */
 .doc { max-width: 760px; }

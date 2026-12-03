@@ -26,11 +26,14 @@ default branch publishes it live.
   polished, performant, accessible way: cozy and professional, with an
   identity drawn from his own work rather than a template.
 - **Content pillars:**
-  1. **Profile** (`index.html`) — hero, selected work, experience and education, tools, journey photos, honors, contact.
-  2. **Research** (`blog.html`) — three long-form technical write-ups.
-  3. **Interactive Hub** (`fun.html`) — a filterable list of standalone in-browser tools/simulators.
+  1. **Profile** (`index.html`) — hero, selected work, experience and education, tools, photos from the France years, honors, contact.
+  2. **Research** (`blog.html`) — three long-form technical write-ups, opening like the profile page.
+  3. **Queue simulator** (`FUN/AQMgame.html`) — seven AQM algorithms simulated live in the browser; the companion to the AQM research.
   4. **Homelab** (`server.html`) — Peter's self-hosted services (behind Cloudflare Zero Trust) with a live reachability check.
-  5. **Journey** (`journey.html`) — scroll-driven ("scrollytelling") story: Beirut → Paris → Beirut, research, homelab, automation.
+
+  The Journey scrollytelling page and the Interactive Hub were retired in
+  December 2026 at Peter's request; Journey's photos now sit in the profile
+  page's "Along the way" strip.
 
 ---
 
@@ -75,11 +78,12 @@ cream-and-terracotta, and professional without being bland.
   Sans (reading and UI), Fira Code (code blocks only).
 - **Materials:** photo prints with a paper border and handwritten-style
   captions, index cards with ruled lines, ink diagrams; one tinted shadow.
-- **Signature:** a brass CoDel delay trace across the home hero, drawn after
-  Peter's own testbed captures; it draws in once, then drifts.
+- **Signature:** a brass CoDel delay trace under the home and research heroes,
+  drawn after Peter's own testbed captures; it draws in once, then drifts. The
+  queue simulator draws the same shapes live, in the same brass.
 - **Motion:** the hero arrival, the trace, prints developing as they come into
-  view, the career route filling with the reader, the diagram drawing, and
-  Journey's pinned scenes. No cursor effects, typing, counters, glass or
+  view, the career route filling with the reader, the diagram drawing, and the
+  queue simulator's live charts. No cursor effects, typing, counters, glass or
   palette.
 - **Language:** sentence case, no all-caps eyebrows, no middle-dot strings, no
   arrows on links, numbering only for real sequences.
@@ -89,7 +93,7 @@ instead of hard-coding colours, and check both themes.
 
 **Owner requirement — full motion stays enabled.** Never restore reduced-motion
 or low-motion modes, motion-preference gates, or device/save-data/battery/idle
-animation suppression. Journey must keep its animated pinned layout. Only an
+animation suppression. The queue simulator must keep animating. Only an
 explicit new request from Peter can change this requirement. `AGENTS.md` defines
 the permitted no-JS, missing-API, engine-failure, print and visibility fallbacks
 and the regression checks. Earlier audit recommendations on motion are superseded.
@@ -116,8 +120,8 @@ on GitHub Pages. All three are **kept on purpose** — do not delete them — an
   SQLite, and served a real-time dashboard (`serverV3.py` is the most evolved:
   Chart.js dashboard, Prometheus `/metrics`, Docker `/healthz`).
 - **`serverV3.py` is the live collector.** The site sends to it again: the
-  **telemetry** module in `site.js` (and in the legacy `script.js` used by the
-  AQM tool) POSTs `/heartbeat` (on load, every 10 s, on
+  **telemetry** module in `site.js` (every page, the simulator included)
+  POSTs `/heartbeat` (on load, every 10 s, on
   tab-hide and on `pagehide`) and `/track-click`, to
   `https://hook.peterfarah.com`, which also serves the admin dashboard.
   `server.py` and `serverV2.py` are superseded, not wired up.
@@ -144,12 +148,14 @@ modify** them unless specifically asked:
 - `Old/`
 - `Old2/`
 - `OLD3/` (a full older snapshot of the site, including its own stale `AGENTS.md` and `llms.txt`)
-- `FUN/` — **except `FUN/AQMgame.html`**, which is the live flagship "AQM Network Visualizer" (linked from the AQM case study, the AQM write-up and the Hub). It still loads the legacy `styles.css` and `script.js`, which is why those two files stay.
+- `FUN/` — **except `FUN/AQMgame.html`**, the queue simulator: live, in Cedar, in the main nav, and linked from the AQM case study, the research page and the 404.
 
 `FUN/` otherwise holds an assortment of self-contained, single-file browser
-tools (subnet calc, JWT decoder, crypto playground, etc.). Several are surfaced
-on `fun.html`; some are commented out there. Treat them as standalone and
-low-priority — out of scope for this context pass.
+tools (subnet calc, JWT decoder, crypto playground, etc.). Since December 2026
+they are **gitignored and local-only**, as are the pre-Cedar `styles.css`,
+`script.js` and the Inter, Space Grotesk and JetBrains Mono fonts they load
+(kept at their old paths so the tools still work on Peter's machine). Treat them
+as standalone and low-priority; don't delete or publish them.
 
 ---
 

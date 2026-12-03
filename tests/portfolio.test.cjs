@@ -10,7 +10,9 @@ const { JSDOM } = require('jsdom');
 const postcss = require('postcss');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const pages = fs.readdirSync(root).filter(file => file.endsWith('.html'));
+// Every published page: the root pages plus the queue simulator, the one tool
+// in FUN/ that is still tracked (the others are local-only, see .gitignore).
+const pages = [...fs.readdirSync(root).filter(file => file.endsWith('.html')), 'FUN/AQMgame.html'];
 const flush = async (n = 6) => { for (let i = 0; i < n; i++) await new Promise(r => setImmediate(r)); };
 
 function setup(file = 'index.html', options = {}) {
@@ -97,9 +99,12 @@ for (const file of pages) {
     t.after(() => dom.window.close());
     assert.ok(d.querySelector('link[rel="stylesheet"][href$="site.css"]'), 'Cedar stylesheet');
     assert.ok(d.querySelector('script[src$="site.js"]'), 'Cedar script');
-    assert.equal(d.querySelector('link[href$="styles.css"], script[src$="script.js"]'), null, 'the legacy files are only for FUN/AQMgame.html');
-    assert.equal(d.querySelectorAll('.site-nav a[href$="fun.html"], #menu-sheet a[href$="fun.html"]').length, 0, 'no Hub link in the menus');
-    assert.ok(d.querySelector('.footer-links a[href$="fun.html"]'), 'the Hub stays reachable from the footer');
+    assert.equal(d.querySelector('link[href$="styles.css"], script[src$="script.js"], link[href*="fonts.googleapis"]'), null,
+      'no page loads the pre-Cedar files or third-party fonts');
+    assert.equal(d.querySelector('a[href$="journey.html"], a[href$="fun.html"]'), null, 'nothing links the retired Journey and Hub pages');
+    for (const where of ['.site-nav', '#menu-sheet', '.footer-links']) {
+      assert.ok(d.querySelector(`${where} a[href$="AQMgame.html"]`), `the queue simulator is linked from ${where}`);
+    }
     const ids = [...d.querySelectorAll('[id]')].map(el => el.id);
     assert.equal(new Set(ids).size, ids.length, 'no duplicate IDs');
     for (const list of d.querySelectorAll('.nav-links')) {
@@ -310,19 +315,85 @@ test('research write-ups are fully readable and the reading map follows them', t
   assert.equal(d.querySelector('.toc a[href="#home-nas"]').getAttribute('aria-current'), 'location');
 });
 
-/* ----------------------------------------------------------------- hub --- */
-test('hub filters announce what they show', t => {
-  const { dom, d } = setup('fun.html');
+test('research opens like the home page: hero, index card and the CoDel trace', t => {
+  const { dom, d } = setup('blog.html', { load: false });
   t.after(() => dom.window.close());
-  const crypto = d.querySelector('.filters [data-filter="Cryptography"]');
-  crypto.click();
-  const shown = [...d.querySelectorAll('.tool')].filter(tool => !tool.hidden);
-  assert.ok(shown.length > 0);
-  for (const tool of shown) assert.match(tool.getAttribute('data-tags'), /Cryptography/);
-  assert.equal(crypto.getAttribute('aria-pressed'), 'true');
-  assert.match(d.getElementById('hub-count').textContent, /shown for Cryptography$/);
-  d.querySelector('.filters [data-filter="all"]').click();
-  assert.equal([...d.querySelectorAll('.tool')].filter(tool => tool.hidden).length, 0);
+  assert.equal(d.querySelector('.hero h1').textContent.trim(), 'Research');
+  assert.equal(d.querySelectorAll('h1').length, 1);
+  assert.ok(d.querySelector('.hero .print img'), 'a photo print');
+  assert.ok(d.querySelector('.hero .now-card h2'), 'with an index card');
+  assert.equal(d.querySelector('.trace-draw').getAttribute('pathLength'), '1');
+  assert.equal(d.querySelectorAll('.trace-run svg').length, 2, 'two identical tiles make the seamless loop');
+  assert.equal(d.querySelector('.hero .btn-primary').getAttribute('href'), '#aqm-research');
+});
+
+/* ----------------------------------------------------------- simulator --- */
+test('the queue simulator runs every frame and its controls work', t => {
+  // OS reduced motion and save-data on: the simulation must animate anyway.
+  const { dom, w, d, runFrame } = setup('FUN/AQMgame.html', { reduceMotion: true, saveData: true });
+  t.after(() => dom.window.close());
+  assert.ok(d.querySelector('link[rel="stylesheet"][href="../site.css"]'));
+  assert.ok(d.querySelector('script[src="../site.js"]'));
+
+  // jsdom has no canvas: hand the charts a 2D context that accepts any call
+  const calls = [];
+  const ctx = new Proxy({}, {
+    get: (store, key) => (key in store ? store[key] : (...args) => { calls.push(key); }),
+    set: (store, key, value) => { store[key] = value; return true; }
+  });
+  w.HTMLCanvasElement.prototype.getContext = () => ctx;
+  d.querySelectorAll('body script:not([src])').forEach(script => w.eval(script.textContent));
+
+  const text = id => d.getElementById(id).textContent;
+  assert.equal(text('info-title'), 'FIFO (Tail-Drop)');
+  for (let i = 0; i < 400; i++) runFrame(); // 400 frames x 15 ms = 6 s simulated
+  assert.ok(Number(text('sv-queue')) > 0, 'the queue builds at 102% load');
+  assert.match(text('queue-meta'), /^\d+ of 100 packets, \d+%$/);
+  assert.ok(calls.includes('stroke') && calls.includes('fillRect'), 'both charts draw');
+
+  const codel = d.querySelector('.aqm-tab[data-aqm="CoDel"]');
+  codel.click();
+  assert.equal(codel.getAttribute('aria-pressed'), 'true');
+  assert.equal(d.querySelectorAll('.aqm-tab[aria-pressed="true"]').length, 1, 'one algorithm at a time');
+  assert.equal(text('info-title'), 'CoDel (Controlled Delay)');
+  assert.ok(d.querySelectorAll('#info-params tr').length > 0);
+
+  const pause = d.getElementById('btn-pause');
+  runFrame();
+  pause.click();
+  assert.equal(pause.textContent, 'Resume');
+  const frozen = text('rtt-meta');
+  for (let i = 0; i < 60; i++) runFrame();
+  assert.equal(text('rtt-meta'), frozen, 'paused, the clock stops');
+  pause.click();
+  assert.equal(pause.textContent, 'Pause');
+
+  const slider = d.getElementById('traffic-slider');
+  slider.value = '80';
+  slider.dispatchEvent(new w.Event('input'));
+  assert.equal(text('traffic-val'), '80%');
+  assert.equal(d.getElementById('btn-burst').disabled, true, 'burst stays locked');
+});
+
+/* --------------------------------------------------------------- links --- */
+test('every local link, image, script and stylesheet resolves to a file', () => {
+  for (const file of pages) {
+    const d = new JSDOM(read(file)).window.document;
+    for (const el of d.querySelectorAll('a[href], link[href], img[src], img[srcset], source[srcset], script[src]')) {
+      const urls = el.hasAttribute('srcset')
+        ? el.getAttribute('srcset').split(',').map(part => part.trim().split(/\s+/)[0])
+        : [el.getAttribute('href') || el.getAttribute('src')];
+      if (el.hasAttribute('src') && el.hasAttribute('srcset')) urls.push(el.getAttribute('src'));
+      for (const url of urls) {
+        if (!url || /^(?:[a-z]+:|#|\/\/)/i.test(url)) continue;
+        const clean = decodeURI(url.split('#')[0].split('?')[0]);
+        if (!clean) continue;
+        const target = clean.startsWith('/') ? path.join(root, clean) : path.join(root, path.dirname(file), clean);
+        const resolved = clean.endsWith('/') ? path.join(target, 'index.html') : target;
+        assert.ok(fs.existsSync(resolved), `${file} links ${url}, which does not exist`);
+      }
+    }
+  }
 });
 
 /* ------------------------------------------------------------- homelab --- */
@@ -365,54 +436,4 @@ test('CSS parses and keeps the no-JS and short-screen fallbacks', () => {
   let drift = false;
   css.walkAtRules('keyframes', at => { if (at.params === 'pf-drift') drift = true; });
   assert.ok(drift);
-});
-
-/* ------------------------------------------------------------- journey --- */
-for (const reduceMotion of [false, true]) {
-  test(`Journey boots and renders its scenes with OS reduced motion ${reduceMotion}`, t => {
-    const { dom, w, d, observers, runFrame } = setup('journey.html', { reduceMotion, clock: true });
-    t.after(() => dom.window.close());
-    const html = d.documentElement;
-    assert.equal(html.classList.contains('jn-on'), true, 'pinned layout starts in the head script');
-    d.querySelectorAll('body script:not([src]):not([type])').forEach(script => w.eval(script.textContent));
-    assert.equal(html.classList.contains('jn-boot'), true, 'the engine initializes');
-    const sceneObserver = observers.find(io => io.config && io.config.rootMargin === '50% 0px 50% 0px');
-    const pinned = d.querySelectorAll('.jn-scene[data-scene]');
-    assert.equal(pinned.length, 6);
-    assert.equal(sceneObserver.targets.length, pinned.length, 'every pinned scene registers');
-    sceneObserver.callback([...pinned].map(target => ({ target, isIntersecting: true })));
-    runFrame();
-
-    const route = d.getElementById('jn-route');
-    assert.equal(route.classList.contains('jn-live'), true);
-    assert.equal(route.querySelector('.ln-draw').style.strokeDashoffset, '0.0000', 'the route line is drawn');
-    assert.equal(route.querySelectorAll('.st.on').length, 7);
-    assert.equal(route.querySelectorAll('.jn-stop.on').length, 4);
-    assert.equal(d.getElementById('jn-year').textContent, '2026');
-
-    assert.equal(d.querySelectorAll('.jn-frame').length, 13, 'all photo-reel frames are retained');
-    const away = d.getElementById('jn-away');
-    assert.equal(away.querySelectorAll('.jn-ticks i').length, 6);
-    assert.equal(away.querySelector('.jn-frame[data-state="now"]').querySelector('img').getAttribute('src'), 'Files/images/journey/web/06-wing-900.jpg');
-    assert.equal(away.querySelectorAll('.jn-frame[data-state="past"]').length, 5);
-
-    assert.equal(d.getElementById('jn-ttl').textContent, '61');
-    assert.equal(d.getElementById('jn-hop').textContent, '3 of 3');
-    assert.equal(d.getElementById('jn-state').textContent, 'delivered');
-
-    d.getElementById('jn-replay').click();
-    assert.equal(w.lastScroll.behavior, 'smooth');
-  });
-}
-
-test('Journey falls back to a static page when its engine cannot run', t => {
-  const failed = setup('journey.html', { ioThrows: true, load: false });
-  t.after(() => failed.dom.window.close());
-  failed.d.querySelectorAll('body script:not([src]):not([type])').forEach(script => failed.w.eval(script.textContent));
-  assert.equal(failed.d.documentElement.classList.contains('jn-on'), false, 'engine failure drops the pinned layout');
-
-  const missing = setup('journey.html', { load: false });
-  t.after(() => missing.dom.window.close());
-  missing.w.dispatchEvent(new missing.w.Event('load'));
-  assert.equal(missing.d.documentElement.classList.contains('jn-on'), false, 'an engine that never ran drops it too');
 });

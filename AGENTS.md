@@ -11,14 +11,15 @@ mode unless Peter explicitly requests a change to this requirement.** This
 applies to every page, shared asset, inline script and stylesheet.
 
 - Do not use `prefers-reduced-motion` (including `no-preference`) to gate
-  animations, transitions, smooth scrolling or the Journey engine.
+  animations, transitions, smooth scrolling or the queue simulator.
 - Do not suppress motion based on save-data, memory, CPU/core count, battery,
   power-saving settings, device classification or inactivity while reading.
-- Preserve the Cedar motion: the hero arrival (the name and lede rise, the
-  portrait develops), the CoDel trace (draws in, then drifts), photo prints
-  developing as they come into view, the career route filling with the reader,
-  the diagram drawing its wires, the menu and theme transitions, and Journey's
-  pinned scenes, route line, photo reels and packet path.
+- Preserve the Cedar motion: the hero arrival on the home and research pages
+  (the title and lede rise, the photo develops), the CoDel trace on both (draws
+  in, then drifts), photo prints developing as they come into view, the career
+  route filling with the reader, the diagram drawing its wires, the menu and
+  theme transitions, and the queue simulator (`FUN/AQMgame.html`), whose queue
+  and round-trip charts redraw every frame for every visitor.
 - Do not add a motion toggle, persist a low-motion setting, or replace the
   experience with a still frame as a generic accessibility/performance cleanup.
 - Keep legitimate fallbacks: no JavaScript, missing browser APIs, engine
@@ -37,12 +38,18 @@ command palette. That was a design decision, not a motion reduction: do not
 restore those effects as "motion fixes", and do not remove the Cedar motion
 listed above.
 
+Later that day Peter asked for the Journey page to be removed and for every
+`FUN/` tool except the queue simulator to leave the repository; Journey's
+photos moved to the home page. Removing pages at his request is not a motion
+reduction, and it does not license removing any of the motion listed above.
+
 ## Regression checks
 
 The `Portfolio regression checks` workflow runs `tests/*.test.cjs` on pull
 requests and pushes. Its motion coverage exercises OS reduced-motion settings,
-save-data, small hardware profiles, inactivity, tab visibility and Journey
-initialization. It also scans live source for motion-preference gates.
+save-data, small hardware profiles, inactivity, tab visibility and the queue
+simulator's frame loop. It also scans live source for motion-preference gates,
+and checks that every local link and asset on a published page resolves.
 
 Run the documented checks when changing animation behavior. Fix failures;
 do not weaken, skip or remove motion checks to make a change pass. Only an
@@ -57,12 +64,15 @@ node --check site.js
 ## Project boundaries
 
 - Plain HTML, CSS and vanilla JavaScript; no runtime dependencies or build step.
-- Root pages use `site.css` and `site.js`. `styles.css` and `script.js` are the
-  pre-Cedar design, kept unchanged only because `FUN/AQMgame.html` loads them;
-  don't link them from root pages and don't restyle the main site through them.
+- Every published page uses `site.css` and `site.js`, the queue simulator
+  included. The pre-Cedar `styles.css`, `script.js` and the Inter, Space Grotesk
+  and JetBrains Mono fonts are no longer in the repository: they stay on Peter's
+  machine, gitignored, for the local-only `FUN/` tools. Don't re-add or link them.
 - Preserve keyboard navigation, focus handling, semantic HTML and both themes
   (Day and Evening).
-- Ignore `Old/`, `Old2/`, `OLD3/` and `FUN/` except `FUN/AQMgame.html` unless asked.
-- Preserve local-only, gitignored telemetry servers; never publish them.
+- Ignore `Old/`, `Old2/`, `OLD3/` and the local-only `FUN/` tools (all of `FUN/`
+  except `FUN/AQMgame.html`) unless asked.
+- Preserve local-only, gitignored files (the telemetry servers, the other `FUN/`
+  tools and the legacy files they load); never publish them.
 - Prepare changes on a branch and open a PR. The owner decides when to merge;
   merging to `main` deploys the site.
