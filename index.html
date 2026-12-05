@@ -66,7 +66,7 @@
           { "@type": "CollegeOrUniversity", "name": "Institut Polytechnique de Paris" },
           { "@type": "CollegeOrUniversity", "name": "American University of Beirut" }
         ],
-        "knowsAbout": ["Cybersecurity", "Network Engineering", "Active Queue Management", "Ansible", "Kubernetes", "Python", "Cloudflare Zero Trust"],
+        "knowsAbout": ["Cybersecurity", "Network Engineering", "Active Queue Management", "Ansible", "Kubernetes", "Python", "Cloudflare Zero Trust", "Agentic AI", "Multi-agent orchestration"],
         "sameAs": [
           "https://www.linkedin.com/in/peter-farah-i",
           "https://github.com/FarahPeter"
@@ -109,7 +109,7 @@
       <div class="hero-copy">
         <h1 class="hero-name"><span>Peter</span> <span>Farah</span></h1>
         <p class="hero-lede">Infrastructure automation engineer at Murex, in Beirut.</p>
-        <p class="hero-text">I work in the space between packets: low-level networking, infrastructure automation and threat intelligence. I like systems I can measure, automate and trust.</p>
+        <p class="hero-text">I work in the space between packets: low-level networking, infrastructure automation and threat intelligence. I like systems I can measure, automate and trust. That includes AI: my heavier projects run through a team of agents I designed myself.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#projects">See selected work</a>
           <a class="btn btn-ghost" href="Files/CV/CV_V16/CV-Peter_Farah.pdf" target="_blank" rel="noopener">Download CV (PDF)</a>
@@ -148,7 +148,7 @@
     <!-- ===== Selected work ===== -->
     <section class="wrap sec" id="projects" aria-labelledby="work-title">
       <h2 class="h2" id="work-title">Selected work</h2>
-      <p class="intro">Research, infrastructure and automation. Each project links to a longer write-up with the details.</p>
+      <p class="intro">Research, infrastructure, automation and AI. Where there is more to tell, a project links to a longer write-up.</p>
 
       <article class="case" aria-labelledby="case-aqm">
         <figure class="case-fig m3d" data-model="queue">
@@ -271,6 +271,100 @@
         </div>
       </article>
 
+      <article class="case flip" aria-labelledby="case-crew">
+        <figure class="case-fig play" data-play="crew">
+          <div class="play-sheet">
+            <svg viewBox="0 0 640 480" role="img" aria-labelledby="crew-title">
+              <title id="crew-title">The agentic AI setup I run heavy projects through, drawn as a ledger. The orchestrator reads STATUS.md, then a brass marker walks six gates: intake, plan, build, QA, review and ship. Each gate is ticked off in the ledger before the marker moves on. Fable is the orchestrator: it plans with three drafters, leads the review with a veto and runs the ship-check. Opus takes the hard tasks, hunts bugs as three adversaries and checks the review. Sonnet builds the routine tasks, writes every test and, as three blind verifiers, confirms a bug only when two of the three reproduce it. A routine task escalates up to Opus. Each round ends in a tagged release.</title>
+              <text class="cw-name" x="24" y="40">Gates</text>
+              <text class="cw-sub" x="24" y="59">intake to ship</text>
+              <text class="cw-name" x="212" y="40" text-anchor="middle">Fable</text>
+              <text class="cw-sub" x="212" y="59" text-anchor="middle">plans and decides</text>
+              <text class="cw-name" x="340" y="40" text-anchor="middle">Opus</text>
+              <text class="cw-sub" x="340" y="59" text-anchor="middle">hard builds, QA</text>
+              <text class="cw-name" x="468" y="40" text-anchor="middle">Sonnet</text>
+              <text class="cw-sub" x="468" y="59" text-anchor="middle">builds and tests</text>
+              <text class="cw-name" x="584" y="40" text-anchor="middle">STATUS.md</text>
+              <text class="cw-sub" x="584" y="59" text-anchor="middle">the ledger</text>
+              <path class="cw-rule" d="M16 80H624"/>
+              <path class="cw-guide" d="M142 116H566M142 180H566M142 244H566M142 308H566M142 372H566M142 436H566"/>
+              <path class="cw-rail" d="M34 116V436"/>
+              <path class="cw-fill" pathLength="1" stroke-dashoffset="0" d="M34 116V436"/>
+              <g class="cw-gate done"><circle cx="34" cy="116" r="7"/><text class="cw-gn" x="54" y="121">G0</text><text class="cw-gt" x="78" y="121">Intake</text></g>
+              <g class="cw-gate done"><circle cx="34" cy="180" r="7"/><text class="cw-gn" x="54" y="185">G1</text><text class="cw-gt" x="78" y="185">Plan</text></g>
+              <g class="cw-gate done"><circle cx="34" cy="244" r="7"/><text class="cw-gn" x="54" y="249">G2</text><text class="cw-gt" x="78" y="249">Build</text></g>
+              <g class="cw-gate done"><circle cx="34" cy="308" r="7"/><text class="cw-gn" x="54" y="313">G3</text><text class="cw-gt" x="78" y="313">QA</text></g>
+              <g class="cw-gate done"><circle cx="34" cy="372" r="7"/><text class="cw-gn" x="54" y="377">G4</text><text class="cw-gt" x="78" y="377">Review</text></g>
+              <g class="cw-gate done"><circle cx="34" cy="436" r="7"/><text class="cw-gn" x="54" y="441">G5</text><text class="cw-gt" x="78" y="441">Ship</text></g>
+
+              <circle class="cw-agent" data-a="orch" cx="212" cy="116" r="9"/>
+              <text class="cw-label" x="212" y="142">orchestrator</text>
+              <circle class="cw-agent" data-a="draft" cx="186" cy="180" r="9"/>
+              <circle class="cw-agent" data-a="draft" cx="212" cy="180" r="9"/>
+              <circle class="cw-agent" data-a="draft" cx="238" cy="180" r="9"/>
+              <text class="cw-label" x="212" y="206">3 drafters</text>
+              <g class="cw-up">
+                <path class="cw-up-line" d="M447 236Q398 204 350 236"/>
+                <path class="cw-up-head" d="M357.9 235.5L350 236L353.6 228.9"/>
+                <text class="cw-up-t" x="398" y="212">escalates</text>
+              </g>
+              <circle class="cw-agent" data-a="hard" cx="340" cy="244" r="9"/>
+              <text class="cw-label" x="340" y="270">hard tasks</text>
+              <circle class="cw-agent" data-a="build" cx="455" cy="244" r="9"/>
+              <circle class="cw-agent" data-a="test" cx="481" cy="244" r="9"/>
+              <text class="cw-label" x="468" y="270">builder, tester</text>
+              <circle class="cw-agent" data-a="adv" cx="314" cy="308" r="9"/>
+              <circle class="cw-agent" data-a="adv" cx="340" cy="308" r="9"/>
+              <circle class="cw-agent" data-a="adv" cx="366" cy="308" r="9"/>
+              <text class="cw-label" x="340" y="334">3 adversaries</text>
+              <g class="cw-vote"><circle class="cw-agent" data-a="ver" cx="442" cy="308" r="9"/><path class="cw-yes" d="M438 308.5L441 311.5L446.5 304.5"/><path class="cw-no" opacity="0" d="M438.5 304.5L445.5 311.5M445.5 304.5L438.5 311.5"/></g>
+              <g class="cw-vote"><circle class="cw-agent" data-a="ver" cx="468" cy="308" r="9"/><path class="cw-yes" d="M464 308.5L467 311.5L472.5 304.5"/><path class="cw-no" opacity="0" d="M464.5 304.5L471.5 311.5M471.5 304.5L464.5 311.5"/></g>
+              <g class="cw-vote"><circle class="cw-agent" data-a="ver" cx="494" cy="308" r="9"/><path class="cw-yes" opacity="0" d="M490 308.5L493 311.5L498.5 304.5"/><path class="cw-no" d="M490.5 304.5L497.5 311.5M497.5 304.5L490.5 311.5"/></g>
+              <text class="cw-label" x="468" y="334">3 blind verifiers</text>
+              <text class="cw-verdict" x="512" y="313">2 of 3</text>
+              <circle class="cw-agent" data-a="lead" cx="212" cy="372" r="9"/>
+              <text class="cw-label" x="212" y="398">lead, veto</text>
+              <g class="cw-stamp" transform="translate(264 372) rotate(-6)"><rect x="-21" y="-11" width="42" height="22" rx="3"/><text y="5">Ship</text></g>
+              <circle class="cw-agent" data-a="check" cx="327" cy="372" r="9"/>
+              <circle class="cw-agent" data-a="check" cx="353" cy="372" r="9"/>
+              <text class="cw-label" x="340" y="398">2 checkers</text>
+              <circle class="cw-agent" data-a="docs" cx="468" cy="372" r="9"/>
+              <text class="cw-label" x="468" y="398">docs check</text>
+              <circle class="cw-agent" data-a="ship" cx="212" cy="436" r="9"/>
+              <text class="cw-label" x="212" y="462">ship-check</text>
+              <g class="cw-tag"><path d="M248 424H308V448H248L238 436Z"/><circle cx="247" cy="436" r="2.2"/><text x="279" y="441">v1.0.0</text></g>
+
+              <rect class="cw-box" x="575" y="107" width="18" height="18" rx="3"/>
+              <rect class="cw-box" x="575" y="171" width="18" height="18" rx="3"/>
+              <rect class="cw-box" x="575" y="235" width="18" height="18" rx="3"/>
+              <rect class="cw-box" x="575" y="299" width="18" height="18" rx="3"/>
+              <rect class="cw-box" x="575" y="363" width="18" height="18" rx="3"/>
+              <rect class="cw-box" x="575" y="427" width="18" height="18" rx="3"/>
+              <path class="cw-tick" d="M579 116.5L582.5 120L589.5 111.5"/>
+              <path class="cw-tick" d="M579 180.5L582.5 184L589.5 175.5"/>
+              <path class="cw-tick" d="M579 244.5L582.5 248L589.5 239.5"/>
+              <path class="cw-tick" d="M579 308.5L582.5 312L589.5 303.5"/>
+              <path class="cw-tick" d="M579 372.5L582.5 376L589.5 367.5"/>
+              <path class="cw-tick" d="M579 436.5L582.5 440L589.5 431.5"/>
+              <circle class="cw-msg" r="3.5" opacity="0"/>
+              <circle class="cw-msg" r="3.5" opacity="0"/>
+              <circle class="cw-msg" r="3.5" opacity="0"/>
+              <g class="cw-token" transform="translate(34 436)" opacity="0"><circle class="cw-halo" r="13"/><circle r="7"/></g>
+            </svg>
+          </div>
+          <figcaption class="cap"><b>Six gates, three models, one ledger.</b> Nothing moves on until its gate is written down, and the merge stays mine.</figcaption>
+        </figure>
+        <div class="case-text">
+          <h3 id="case-crew">Nobody grades their own homework</h3>
+          <p class="desc">I work best with AI when I run it like an engineering team. My heavy projects go through my own agentic setup: Claude models with distinct roles and a chain of command, taking every change through six gates to a tagged release.</p>
+          <dl class="facts">
+            <dt>Built</dt><dd>A Fable orchestrator that plans, owns all security-critical code and leads the final review, with Opus on hard builds and bug hunts and Sonnet on routine builds and every test. Escalations only climb a tier.</dd>
+            <dt>Result</dt><dd>A bug counts only when two of three blind verifiers reproduce it, and the lead reviewer’s veto is absolute. Every session starts and ends in a status ledger, so even a cold session picks up from the repository alone.</dd>
+            <dt>Tools</dt><dd>Claude Code, Fable, Opus, Sonnet, subagents, skills, Git</dd>
+          </dl>
+        </div>
+      </article>
+
       <h3 class="minis-head">Smaller projects</h3>
       <div class="minis">
         <div class="mini">
@@ -302,25 +396,51 @@
     <!-- ===== Experience and education ===== -->
     <section class="wrap sec" id="experience" aria-labelledby="route-title">
       <h2 class="h2" id="route-title">Experience and education</h2>
-      <p class="intro">Seven stops, from Beirut to Paris and back.</p>
-      <ol class="route">
-        <li class="hop">
-          <div class="hop-when"><span class="hop-n" aria-hidden="true">1</span><span class="hop-dates"><b>Oct 2018 – Dec 2022</b><span class="cap">Beirut</span></span></div>
+      <p class="intro">Seven stops, from Beirut to Paris and back, the latest first.</p>
+      <ol class="route" reversed>
+        <li class="hop now">
+          <div class="hop-when"><span class="hop-n" aria-hidden="true">7</span><span class="hop-dates"><b>Mar 2026 – now</b><span class="cap">Beirut</span></span></div>
           <div class="hop-body">
-            <h3>American University of Beirut</h3>
-            <p class="org">Bachelor of Engineering, Computer and Communication Engineering</p>
-            <p>Dean’s Honor List. Core coursework in cryptography, network security and internet security.</p>
+            <h3>Infrastructure Automation Engineer</h3>
+            <p class="org">Murex</p>
+            <ul>
+              <li>Automating infrastructure delivery with Ansible, Jenkins and Git.</li>
+              <li>Building CI/CD pipelines and Kubernetes deployment workflows.</li>
+              <li>Provisioning Azure infrastructure with Terraform, backed by remote state.</li>
+              <li>Upgraded the Jenkins toolchain with Helm charts, Kubernetes orchestration and Docker-based deployments.</li>
+            </ul>
           </div>
         </li>
         <li class="hop">
-          <div class="hop-when"><span class="hop-n" aria-hidden="true">2</span><span class="hop-dates"><b>Jun 2022 – Dec 2022</b><span class="cap">Beirut</span></span></div>
+          <div class="hop-when"><span class="hop-n" aria-hidden="true">6</span><span class="hop-dates"><b>Sep 2024 – Oct 2025</b><span class="cap">Évry and Palaiseau</span></span></div>
           <div class="hop-body">
-            <h3>Cyber Threat Intelligence Officer Intern</h3>
-            <p class="org">POTECH</p>
+            <h3>Network Security Researcher</h3>
+            <p class="org">Institut Polytechnique de Paris and Télécom SudParis</p>
             <ul>
-              <li>Developed Python scripts, under NDA, to automate reconnaissance through web scraping.</li>
-              <li>Orchestrated takedown operations through APIs and web bots.</li>
+              <li>Investigated how routers protect TCP against fairness attacks, through seven AQM algorithms: CoDel, FQ-CoDel, Cake, PIE, RED, FIFO and FQ.</li>
+              <li>Built a testbed in C to measure bottleneck bitrates, verify bottleneck types and capture RTT traces from UDP traffic.</li>
+              <li>Built a two-stage Python classifier using Dynamic Time Warping that identifies the active AQM on real networks. <a href="blog.html#aqm-research">Read the AQM write-up</a></li>
             </ul>
+          </div>
+        </li>
+        <li class="hop">
+          <div class="hop-when"><span class="hop-n" aria-hidden="true">5</span><span class="hop-dates"><b>Apr 2024 – Jul 2024</b><span class="cap">Paris</span></span></div>
+          <div class="hop-body">
+            <h3>SOC R&amp;D Intern</h3>
+            <p class="org">Exeo</p>
+            <ul>
+              <li>Connected Bitdefender to Grafana through Python and SQL to visualise security posture.</li>
+              <li>Gave clients full visibility of their networks by integrating Grafana, Prometheus, SNMP devices (Cisco, FortiGate) and other APIs.</li>
+              <li>Automated alert handling and ticket creation in Autotask with Python webhooks.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="hop">
+          <div class="hop-when"><span class="hop-n" aria-hidden="true">4</span><span class="hop-dates"><b>Sep 2023 – Dec 2025</b><span class="cap">Palaiseau, France</span></span></div>
+          <div class="hop-body">
+            <h3>Institut Polytechnique de Paris</h3>
+            <p class="org">Master of Computer Science, Cybersecurity</p>
+            <p>Graduated with highest distinction in M2. Secure protocols, modern networking, network security, security-oriented programming and advanced network filtering.</p>
           </div>
         </li>
         <li class="hop">
@@ -337,48 +457,22 @@
           </div>
         </li>
         <li class="hop">
-          <div class="hop-when"><span class="hop-n" aria-hidden="true">4</span><span class="hop-dates"><b>Sep 2023 – Dec 2025</b><span class="cap">Palaiseau, France</span></span></div>
+          <div class="hop-when"><span class="hop-n" aria-hidden="true">2</span><span class="hop-dates"><b>Jun 2022 – Dec 2022</b><span class="cap">Beirut</span></span></div>
           <div class="hop-body">
-            <h3>Institut Polytechnique de Paris</h3>
-            <p class="org">Master of Computer Science, Cybersecurity</p>
-            <p>Graduated with highest distinction in M2. Secure protocols, modern networking, network security, security-oriented programming and advanced network filtering.</p>
-          </div>
-        </li>
-        <li class="hop">
-          <div class="hop-when"><span class="hop-n" aria-hidden="true">5</span><span class="hop-dates"><b>Apr 2024 – Jul 2024</b><span class="cap">Paris</span></span></div>
-          <div class="hop-body">
-            <h3>SOC R&amp;D Intern</h3>
-            <p class="org">Exeo</p>
+            <h3>Cyber Threat Intelligence Officer Intern</h3>
+            <p class="org">POTECH</p>
             <ul>
-              <li>Connected Bitdefender to Grafana through Python and SQL to visualise security posture.</li>
-              <li>Gave clients full visibility of their networks by integrating Grafana, Prometheus, SNMP devices (Cisco, FortiGate) and other APIs.</li>
-              <li>Automated alert handling and ticket creation in Autotask with Python webhooks.</li>
+              <li>Developed Python scripts, under NDA, to automate reconnaissance through web scraping.</li>
+              <li>Orchestrated takedown operations through APIs and web bots.</li>
             </ul>
           </div>
         </li>
         <li class="hop">
-          <div class="hop-when"><span class="hop-n" aria-hidden="true">6</span><span class="hop-dates"><b>Sep 2024 – Oct 2025</b><span class="cap">Évry and Palaiseau</span></span></div>
+          <div class="hop-when"><span class="hop-n" aria-hidden="true">1</span><span class="hop-dates"><b>Oct 2018 – Dec 2022</b><span class="cap">Beirut</span></span></div>
           <div class="hop-body">
-            <h3>Network Security Researcher</h3>
-            <p class="org">Institut Polytechnique de Paris and Télécom SudParis</p>
-            <ul>
-              <li>Investigated how routers protect TCP against fairness attacks, through seven AQM algorithms: CoDel, FQ-CoDel, Cake, PIE, RED, FIFO and FQ.</li>
-              <li>Built a testbed in C to measure bottleneck bitrates, verify bottleneck types and capture RTT traces from UDP traffic.</li>
-              <li>Built a two-stage Python classifier using Dynamic Time Warping that identifies the active AQM on real networks. <a href="blog.html#aqm-research">Read the AQM write-up</a></li>
-            </ul>
-          </div>
-        </li>
-        <li class="hop now">
-          <div class="hop-when"><span class="hop-n" aria-hidden="true">7</span><span class="hop-dates"><b>Mar 2026 – now</b><span class="cap">Beirut</span></span></div>
-          <div class="hop-body">
-            <h3>Infrastructure Automation Engineer</h3>
-            <p class="org">Murex</p>
-            <ul>
-              <li>Automating infrastructure delivery with Ansible, Jenkins and Git.</li>
-              <li>Building CI/CD pipelines and Kubernetes deployment workflows.</li>
-              <li>Provisioning Azure infrastructure with Terraform, backed by remote state.</li>
-              <li>Upgraded the Jenkins toolchain with Helm charts, Kubernetes orchestration and Docker-based deployments.</li>
-            </ul>
+            <h3>American University of Beirut</h3>
+            <p class="org">Bachelor of Engineering, Computer and Communication Engineering</p>
+            <p>Dean’s Honor List. Core coursework in cryptography, network security and internet security.</p>
           </div>
         </li>
       </ol>
@@ -401,8 +495,8 @@
           <ul><li>Wireshark</li><li>Nmap</li><li>Burp Suite</li><li>Nexpose</li><li>Bitdefender</li></ul>
         </div>
         <div>
-          <h3>Programming</h3>
-          <ul><li>Python</li><li>C</li><li>Linux</li><li>Git</li></ul>
+          <h3>Programming and AI</h3>
+          <ul><li>Python</li><li>C</li><li>Linux</li><li>Git</li><li>Claude Code</li><li>Multi-agent orchestration</li></ul>
         </div>
       </div>
       <p class="languages">Arabic is my native language, and I work fluently in English and French.</p>
@@ -581,7 +675,7 @@
         <a href="https://github.com/FarahPeter" target="_blank" rel="noopener">GitHub</a>
         <a href="privacy.html">Privacy</a>
       </nav>
-      <p class="foot-note">© 2026 Peter Farah. Hand-built with HTML, CSS and JavaScript.</p>
+      <p class="foot-note">© 2026 Peter Farah</p>
     </div>
   </footer>
 

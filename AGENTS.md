@@ -31,6 +31,12 @@ applies to every page, shared asset, inline script and stylesheet.
   Lebanese basketball play (shots fly on true arcs through the net, each arc
   stays as a fading trace, and Lebanon's score climbs). Both loop for every
   visitor.
+- Preserve the AI-crew diagram Peter asked for on 5 December 2026, the fourth
+  selected-work case: a brass marker walks six gates from intake to ship, the
+  agents at each gate light up (a routine task escalates to Opus, three
+  adversaries hand a finding to three blind verifiers who vote two of three,
+  the lead's stamp comes down), each gate is ticked in the STATUS.md ledger,
+  and every round tags the next version. It loops for every visitor.
 - Do not add a motion toggle, persist a low-motion setting, or replace the
   experience with a still frame as a generic accessibility/performance cleanup.
 - Keep legitimate fallbacks: no JavaScript, missing browser APIs, engine
@@ -59,7 +65,8 @@ reduction, and it does not license removing any of the motion listed above.
 The `Portfolio regression checks` workflow runs `tests/*.test.cjs` on pull
 requests and pushes. Its motion coverage exercises OS reduced-motion settings,
 save-data, small hardware profiles, inactivity, tab visibility, the queue
-simulator's frame loop, the selected-work models and the two plays. It also scans live source for motion-preference gates,
+simulator's frame loop, the selected-work models, the two plays and the AI
+crew. It also scans live source for motion-preference gates,
 and checks that every local link and asset on a published page resolves.
 
 Run the documented checks when changing animation behavior. Fix failures;

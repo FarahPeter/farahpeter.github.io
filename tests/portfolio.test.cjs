@@ -120,6 +120,7 @@ for (const file of pages) {
     }
     assert.equal(d.querySelector('#cmd-palette, #net-canvas, #mouse-trail, #cursor-dot, #bg-aurora, #back-to-top'), null,
       'retired effects stay retired');
+    assert.match(d.querySelector('.foot-note').textContent.trim(), /^© \d{4} Peter Farah$/, 'the footer note is the copyright line alone');
   });
 }
 
@@ -131,9 +132,16 @@ test('homepage order, evidence and assets work without the shared script', t => 
     ['projects', 'experience', 'skills', 'certificates', 'beyond-the-work', 'contact']);
   assert.ok(d.getElementById('about'), 'the hero keeps the old #about anchor');
   assert.equal(d.querySelector('.hero .btn-primary').getAttribute('href'), '#projects');
-  assert.equal(d.querySelectorAll('.case').length, 3);
-  assert.equal(d.querySelectorAll('.route .hop').length, 7);
+  assert.equal(d.querySelectorAll('.case').length, 4);
+  const hops = [...d.querySelectorAll('.route .hop')];
+  assert.equal(hops.length, 7);
   assert.equal(d.querySelectorAll('.route .hop.now').length, 1, 'exactly one current stop');
+  assert.equal(hops[0].classList.contains('now'), true, 'the route opens with the current role');
+  assert.equal(d.querySelector('.route').hasAttribute('reversed'), true, 'and counts down');
+  assert.deepEqual(hops.map(h => h.querySelector('.hop-n').textContent), ['7', '6', '5', '4', '3', '2', '1'],
+    'each stop keeps the number of when it happened');
+  const starts = hops.map(h => Date.parse('1 ' + h.querySelector('.hop-dates b').textContent.split(' – ')[0]));
+  assert.ok(starts.every((s, i) => !Number.isNaN(s) && (i === 0 || s <= starts[i - 1])), 'the latest stop comes first');
   assert.equal(d.querySelector('.typing-effect, .hero-stat-number'), null, 'no typing role or count-up stats');
   assert.equal(d.querySelector('.trace-draw').getAttribute('pathLength'), '1');
   assert.equal(d.querySelectorAll('.trace-run svg').length, 2, 'two identical tiles make the seamless loop');
@@ -149,8 +157,9 @@ test('homepage order, evidence and assets work without the shared script', t => 
   assert.equal(d.querySelectorAll('.m3d .m3d-fallback img').length, 2, 'both models keep a fallback picture');
   assert.ok(d.querySelector('.case .diagram'), 'the home server keeps its drawn diagram');
 
-  // Beyond the work: without the script each play shows its finished drawing
-  assert.equal(d.querySelectorAll('.play[data-play]').length, 2);
+  // The plays (Barça and basketball in Beyond the work, the AI crew in
+  // Selected work): without the script each shows its finished drawing
+  assert.equal(d.querySelectorAll('#beyond-the-work .play[data-play]').length, 2);
   assert.equal(d.querySelector('.play.live'), null);
   for (const svg of d.querySelectorAll('.play svg')) {
     assert.equal(svg.getAttribute('role'), 'img', 'each play is one picture');
@@ -164,6 +173,15 @@ test('homepage order, evidence and assets work without the shared script', t => 
   assert.ok(Number(d.querySelector('.hp-pts').textContent) > 0, 'Lebanon has points on the board');
   assert.notEqual(d.querySelector('.hp-now').getAttribute('d'), '', 'the last shot is traced');
   assert.ok(d.querySelector('#beyond-the-work .strip .print img'), 'the travel prints keep their strip');
+  const crew = d.querySelector('.case .play[data-play="crew"]');
+  assert.ok(crew, 'the AI crew is drawn in the selected work');
+  const drawn = sel => [...crew.querySelectorAll(sel)].filter(n => n.getAttribute('opacity') !== '0').length;
+  assert.equal(crew.querySelectorAll('.cw-gate.done').length, 6, 'a finished round has passed all six gates');
+  assert.equal(drawn('.cw-tick'), 6, 'and ticked each one in the ledger');
+  assert.equal(drawn('.cw-yes'), 2, 'two verifiers reproduce the finding');
+  assert.equal(drawn('.cw-no'), 1, 'one does not');
+  assert.match(crew.querySelector('.cw-tag text').textContent, /^v\d+\.\d+\.\d+$/, 'the round ends in a tagged release');
+  assert.equal(drawn('.cw-msg') + drawn('.cw-token'), 0, 'and nothing is left in flight');
 });
 
 /* ------------------------------------------------------------- theme --- */
@@ -443,6 +461,67 @@ test('the Barça and basketball plays run, score, start over and wait off screen
   pitch.callback([{ target: messi, isIntersecting: true }]);
   play(2000);
   assert.notEqual(ten.getAttribute('transform'), where, 'and carries on when seen');
+});
+
+/* --------------------------------------------------------------- crew --- */
+// Selected work: the agentic AI setup as a ledger of six gates, asked for by
+// the owner on 5 December 2026. Like the plays it loops for every visitor;
+// off screen or in a hidden tab it waits, then carries on.
+test('the AI crew walks its gates, confirms a bug two of three, ships and starts the next round', t => {
+  const { dom, d, observerFor, clock, runFrame, frames, setVisible } = setup('index.html', { clock: true, reduceMotion: true, saveData: true, cores: 1 });
+  t.after(() => dom.window.close());
+  const crew = d.querySelector('.play[data-play="crew"]');
+  assert.equal(crew.classList.contains('live'), true, 'the drawing came alive');
+  const play = (ms, step = 25) => { for (let i = 0; i < ms / step; i++) { clock.advance(step); runFrame(); } };
+  const shown = sel => [...crew.querySelectorAll(sel)].filter(n => Number(n.getAttribute('opacity')) > 0.5).length;
+  const passed = () => crew.querySelectorAll('.cw-gate.done').length;
+  const tag = crew.querySelector('.cw-tag');
+
+  // a round starts clean: no gate passed, nothing in the ledger, no release
+  assert.equal(passed(), 0);
+  assert.equal(shown('.cw-tick'), 0);
+  assert.equal(crew.querySelector('.cw-fill').getAttribute('stroke-dashoffset'), '1.0000', 'the rail starts empty');
+  assert.equal(Number(tag.getAttribute('opacity')), 0);
+  const seen = observerFor(target => target === crew);
+  assert.ok(seen, 'the crew waits for the reader');
+  seen.callback([{ target: crew, isIntersecting: true }]);
+  play(2600);
+  assert.ok(crew.querySelectorAll('.cw-agent[data-a="draft"].on').length > 0, 'the drafters work the plan gate');
+  play(1700);
+  assert.equal(passed(), 2, 'intake and plan are passed');
+  assert.equal(shown('.cw-tick'), 2, 'and written into the ledger');
+  assert.notEqual(crew.querySelector('.cw-fill').getAttribute('stroke-dashoffset'), '1.0000', 'the rail fills behind the marker');
+  play(5700);
+  assert.equal(shown('.cw-yes'), 2, 'two blind verifiers reproduce the finding');
+  assert.equal(shown('.cw-no'), 1, 'one cannot');
+  assert.equal(shown('.cw-verdict'), 1, 'so it is confirmed');
+  play(5600);
+  assert.equal(passed(), 6, 'review and ship are passed too');
+  assert.equal(shown('.cw-tick'), 6);
+  assert.equal(shown('.cw-stamp'), 1, 'the lead stamped the ship');
+  assert.equal(Number(tag.getAttribute('opacity')), 1);
+  assert.equal(tag.textContent.trim(), 'v1.0.0', 'the round shipped a release');
+  play(3000);
+  assert.equal(passed(), 0, 'the next round starts over');
+  assert.equal(shown('.cw-tick'), 0);
+  assert.equal(tag.textContent.trim(), 'v1.1.0', 'and will ship the next version');
+
+  // a hidden tab pauses it; showing the tab resumes it
+  setVisible(false);
+  runFrame();
+  assert.equal(frames.length, 0, 'no frames while the tab is hidden');
+  setVisible(true);
+  assert.equal(frames.length, 1, 'the crew resumes when the tab is shown');
+
+  // off screen it waits where it was, and carries on when seen again
+  seen.callback([{ target: crew, isIntersecting: false }]);
+  runFrame();
+  const marker = crew.querySelector('.cw-token'), where = marker.getAttribute('transform');
+  play(2000);
+  assert.equal(marker.getAttribute('transform'), where, 'off screen the crew waits');
+  seen.callback([{ target: crew, isIntersecting: true }]);
+  play(2000);
+  assert.notEqual(marker.getAttribute('transform'), where, 'and carries on when seen');
 });
 
 /* ------------------------------------------------------------ research --- */
