@@ -26,7 +26,7 @@ default branch publishes it live.
   polished, performant, accessible way: cozy and professional, with an
   identity drawn from his own work rather than a template.
 - **Content pillars:**
-  1. **Profile** (`index.html`) — hero, selected work, experience and education, tools, honors, beyond the work (skiing, Formula 1, Barça, Lebanese basketball, travel), contact.
+  1. **Profile** (`index.html`) — hero, selected work (the AQM testbed, the NAS, the home server and the AI crew), experience and education (newest first), tools, honors, beyond the work (skiing, Formula 1, Barça, Lebanese basketball, travel), contact.
   2. **Research** (`blog.html`) — three long-form technical write-ups, opening like the profile page.
   3. **Queue simulator** (`FUN/AQMgame.html`) — seven AQM algorithms simulated live in the browser; the companion to the AQM research.
   4. **Homelab** (`server.html`) — Peter's self-hosted services (behind Cloudflare Zero Trust) with a live reachability check.
@@ -51,6 +51,7 @@ certifications, or dates that aren't here or already on the site.**
   - M.Sc. Computer Science / Cybersecurity — **Institut Polytechnique de Paris** (graduated with highest distinction in M2).
   - B.E. Computer & Communication Engineering — **American University of Beirut** (Dean's Honor List).
 - **Notable past experience:** Network Security Researcher (Polytechnique & Télécom SudParis — AQM research), SOC R&D Intern (Exeo), Cybersecurity & Network Engineer (Dar), Cyber Threat Intelligence Officer Intern (POTECH).
+- **AI:** works with AI through his own agentic setup for heavy projects, run in Claude Code: a Fable orchestrator (plans, owns security-critical code, leads review), Opus for hard tasks, bug hunts and review checks, Sonnet for routine tasks and all testing; six gates (intake, plan, build, QA, review, ship) recorded in a `STATUS.md` ledger; adversarial QA where a finding is confirmed only when two of three blind verifiers reproduce it; a lead reviewer with an absolute veto; merging stays his call. Shown on the home page since 5 December 2026. The bootstrap prompt behind it is his own and private: describe the setup, never publish the prompt.
 - **Contact / links:** peter@peterfarah.com · https://www.linkedin.com/in/peter-farah-i · https://github.com/FarahPeter
 - **Domains/services:** peterfarah.com (site) plus subdomains for self-hosted apps (e.g. `nas-grafana.`, `nas-vault.`, `nas-poker.`, `ssh.`, `grafana.`, `up.`, `access.peterfarah.com`).
 
@@ -91,9 +92,15 @@ cream-and-terracotta, and professional without being bland.
   "Ankara Messi" calls that grow louder, and a hoop seen from the side where
   shots fly on true arcs and Lebanon's score climbs. Barça's blue and garnet
   and the Lebanese flag keep their own colours in both themes.
+- **The crew:** the fourth case study draws Peter's agentic AI setup the same
+  way, in ink on a sheet: a ledger of six gates against three model columns
+  (Fable, Opus, Sonnet) and a `STATUS.md` column of check boxes. A brass marker
+  walks the gates and fills the rail behind it; passed gates fill in cedar like
+  the career route, whoever is working is ringed in brass, and each round ends
+  in a tagged release.
 - **Motion:** the hero arrival, the trace, prints developing as they come into
   view, the 3D models (fold-up, sway, packets, drag to turn, the NAS opening),
-  the two plays, the career route filling with the reader, the diagram
+  the two plays, the AI crew walking its gates, the career route filling with the reader, the diagram
   drawing, and the queue simulator's live charts. No cursor effects, typing, counters, glass or
   palette.
 - **Language:** sentence case, no all-caps eyebrows, no middle-dot strings, no

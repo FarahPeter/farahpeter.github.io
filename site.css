@@ -80,6 +80,7 @@
   --brass: #C98F2E;         /* lines and marks only on paper, never text */
   --brass-ink: #7E5510;
   --brass-wash: rgba(201, 143, 46, .16);
+  --brass-tint: #EDE6D1;    /* the wash, solid on a sheet: covers the lines behind it */
   --warn: #9A3B1E;
   --rule: #C6D0C0;
   --rule-strong: #93A28E;
@@ -118,7 +119,7 @@
     --bg: #16241E; --sheet: #1F3229; --well: #0F1A15;
     --ink: #ECE7D6; --ink-2: #C8CCBD; --muted: #A3AC9D; --head: #F2ECDC;
     --action: #E0A846; --action-hover: #EDBB62; --on-action: #16241E;
-    --brass: #E0A846; --brass-ink: #E6B25A; --brass-wash: rgba(224, 168, 70, .14);
+    --brass: #E0A846; --brass-ink: #E6B25A; --brass-wash: rgba(224, 168, 70, .14); --brass-tint: #3E452E;
     --warn: #F08A64; --rule: #2D4438; --rule-strong: #4C6657;
     --link: #E6B25A; --focus: #E6B25A; --grid: rgba(236, 231, 214, .04);
     --print: #F3F0E6;
@@ -140,7 +141,7 @@
   --bg: #16241E; --sheet: #1F3229; --well: #0F1A15;
   --ink: #ECE7D6; --ink-2: #C8CCBD; --muted: #A3AC9D; --head: #F2ECDC;
   --action: #E0A846; --action-hover: #EDBB62; --on-action: #16241E;
-  --brass: #E0A846; --brass-ink: #E6B25A; --brass-wash: rgba(224, 168, 70, .14);
+  --brass: #E0A846; --brass-ink: #E6B25A; --brass-wash: rgba(224, 168, 70, .14); --brass-tint: #3E452E;
   --warn: #F08A64; --rule: #2D4438; --rule-strong: #4C6657;
   --link: #E6B25A; --focus: #E6B25A; --grid: rgba(236, 231, 214, .04);
   --print: #F3F0E6;
@@ -436,6 +437,46 @@ html.js .diagram.armed .dg-thin, html.js .diagram.armed .dg-edge { opacity: 0; }
 html.js .diagram.armed.drawn .dg-line, html.js .diagram.armed.drawn .dg-arrow { stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s var(--ease) .15s; }
 html.js .diagram.armed.drawn .dg-tunnel { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s var(--ease) .8s; }
 html.js .diagram.armed.drawn .dg-thin, html.js .diagram.armed.drawn .dg-edge { opacity: 1; transition: opacity .8s ease .6s; }
+
+/* The crew: my agentic setup as a ledger of six gates, played on a loop by
+   site.js ("plays"). Passed gates fill in cedar, like the career route;
+   whoever is working is ringed in brass. The inline SVG is a finished round,
+   which is what shows without JavaScript. */
+.cw-name { font: 600 19px var(--font-slab); fill: var(--head); }
+.cw-sub { font: 400 12.5px var(--font-sans); fill: var(--muted); }
+.cw-rule { fill: none; stroke: var(--rule); stroke-width: 1; }
+.cw-guide { fill: none; stroke: var(--rule-strong); stroke-width: 1.3; stroke-dasharray: 1 6; stroke-linecap: round; }
+.cw-rail { fill: none; stroke: var(--rule-strong); stroke-width: 2; }
+.cw-fill { fill: none; stroke: var(--brass); stroke-width: 2.6; stroke-dasharray: 1; }
+.cw-gate circle { fill: var(--sheet); stroke: var(--head); stroke-width: 2; transition: fill .3s ease; }
+.cw-gate.done circle { fill: var(--head); }
+.cw-gn { font: 600 13px var(--font-sans); fill: var(--muted); }
+.cw-gt { font: 500 15px var(--font-sans); fill: var(--ink); }
+.cw-label { font: 400 12.5px var(--font-sans); fill: var(--ink-2); text-anchor: middle; }
+.cw-agent {
+  fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.6;
+  transition: fill .25s ease, stroke .25s ease, stroke-width .25s ease;
+}
+.cw-agent.on { fill: var(--brass-tint); stroke: var(--brass); stroke-width: 2.4; }
+.cw-up-line { fill: none; stroke: var(--brass); stroke-width: 1.6; stroke-dasharray: 4 4; }
+.cw-up-head { fill: none; stroke: var(--brass); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cw-up-t { font: 400 12.5px var(--font-sans); fill: var(--brass-ink); text-anchor: middle; }
+.cw-yes, .cw-no { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cw-yes { stroke: var(--head); }
+.cw-no { stroke: var(--warn); }
+.cw-verdict {
+  font: 600 13px var(--font-sans); fill: var(--brass-ink);
+  paint-order: stroke; stroke: var(--sheet); stroke-width: 6px; stroke-linejoin: round;
+}
+.cw-stamp rect { fill: var(--sheet); stroke: var(--brass); stroke-width: 1.6; }
+.cw-stamp text { font: 600 15px var(--font-slab); fill: var(--brass-ink); text-anchor: middle; }
+.cw-tag path { fill: var(--brass-tint); stroke: var(--brass); stroke-width: 1.6; stroke-linejoin: round; }
+.cw-tag circle { fill: var(--sheet); stroke: var(--brass); stroke-width: 1.2; }
+.cw-tag text { font: 600 13px var(--font-sans); fill: var(--head); text-anchor: middle; }
+.cw-box { fill: var(--sheet); stroke: var(--rule-strong); stroke-width: 1.5; }
+.cw-tick { fill: none; stroke: var(--brass); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cw-msg, .cw-token circle { fill: var(--brass); }
+.cw-token .cw-halo { fill: var(--brass-wash); }
 
 /* ---------------------------------------------------- 3D models --- */
 /* Selected work: the testbed and the NAS as CSS 3D models standing on the
@@ -952,6 +993,11 @@ html.bg-hidden .trace-run, html.bg-hidden .trace-draw { animation-play-state: pa
   /* the hoop drawing runs at about half size here: lift its small labels */
   .hp-score { transform: translate(24px, 24px) scale(1.3); }
   .hp-dim-t { font-size: 21px; }
+  /* so does the crew */
+  .cw-label, .cw-up-t { font-size: 15px; }
+  .cw-sub { font-size: 14px; }
+  .cw-gt { font-size: 17px; }
+  .cw-gn { font-size: 14px; }
 }
 
 /* -------------------------------------------------------------- print --- */

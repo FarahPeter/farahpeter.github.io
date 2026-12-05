@@ -8,6 +8,48 @@ deployed state.
 
 ## [Unreleased]
 
+### Added: the AI crew; Experience and education runs newest first (5 December 2026)
+
+At the owner's request, the home page now says how he works with AI,
+Experience and education lists the latest stop first, and the footer loses its
+last sentence.
+
+- **Nobody grades their own homework.** A fourth case study, after the home
+  server, presents the agentic setup he runs his heavy projects through: a
+  Fable orchestrator that plans, owns all security-critical code and leads the
+  final review; Opus on hard builds and bug hunts; Sonnet on routine builds and
+  every test; escalations that only climb a tier; a bug confirmed only when two
+  of three blind verifiers reproduce it; a lead reviewer whose veto is
+  absolute; and a status ledger any cold session can resume from.
+- **The crew, drawn.** An ink ledger on a sheet: six gates, intake to ship,
+  against a column each for Fable, Opus and Sonnet and a `STATUS.md` column of
+  check boxes. A brass marker walks the gates and fills the rail behind it;
+  whoever works at a gate is ringed in brass, a routine task escalates to Opus,
+  three adversaries hand a finding to three blind verifiers who vote two to
+  one, the lead's stamp comes down, and every gate is ticked in the ledger.
+  Each 18-second round ends in a tagged release, and the next round tags the
+  next version. It is the third drawing in the `plays` module.
+- **AI elsewhere.** The hero closes on a sentence about the setup, the tools
+  group becomes "Programming and AI" (adding Claude Code and multi-agent
+  orchestration), the structured data adds agentic AI and multi-agent
+  orchestration to `knowsAbout`, and `llms.txt` follows.
+- **Newest first.** Experience and education runs from Murex down to AUB, as
+  an `<ol reversed>` whose stops keep their numbers, 7 down to 1, so the brass
+  "now" stop leads the route.
+- **Footer.** "Hand-built with HTML, CSS and JavaScript." leaves every page;
+  the line is now the copyright alone.
+- **Motion.** The crew loops for every visitor; off screen or in a hidden tab
+  it waits, then carries on, and `AGENTS.md` lists it with the motion to
+  preserve. Without JavaScript, or if it fails to start, the drawing shows a
+  finished round. New `--brass-tint` token in both themes; on phones the
+  crew's labels are drawn larger.
+- **Checks.** The every-page test checks the footer line; the homepage test
+  checks four case studies, the route's order and numbering, and the crew's
+  finished round without the script. A new test runs the crew: the gates pass
+  and are ticked one by one, two verifiers of three confirm the bug, the
+  release is tagged, the next round starts on the next version, and the
+  drawing pauses with the tab and off screen (28 tests).
+
 ### Changed: "Along the way" becomes "Beyond the work" (4 December 2026)
 
 At the owner's request, the home page's photo strip gives way to a section

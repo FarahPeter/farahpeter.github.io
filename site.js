@@ -712,12 +712,13 @@
   })();
 
   /* ================================ PLAYS ================================ */
-  /* Beyond the work: two ink drawings that play on a loop for every
-     visitor. Barça: a striped number 10 dribbles past four defenders and
-     the keeper while the commentary repeats "Ankara Messi", louder each
-     time. Lebanese basketball: shots from around the arc drop through the
-     net, each arc stays behind as a faint trace, and Lebanon's score
-     climbs. Off screen or in a hidden tab they wait, then carry on. Without
+  /* Ink drawings that play on a loop for every visitor. In Beyond the work,
+     Barça: a striped number 10 dribbles past four defenders and the keeper
+     while the commentary repeats "Ankara Messi", louder each time; and
+     Lebanese basketball: shots from around the arc drop through the net,
+     each arc stays behind as a faint trace, and Lebanon's score climbs. In
+     Selected work, the crew: my agentic AI setup walking its six gates.
+     Off screen or in a hidden tab they wait, then carry on. Without
      JavaScript, or if a play cannot start, the drawing shows the finished
      play. */
   (function plays() {
@@ -1030,7 +1031,120 @@
       return tick;
     }
 
-    const PLAY = { messi, hoops };
+    /* ----------------------------------------------------------- the crew --- */
+    /* Selected work: the agentic setup I run heavy projects through, drawn
+       as a ledger. Each round the orchestrator reads STATUS.md, then the
+       brass marker walks the six gates. At each gate the agents that own it
+       light up and do their part: three drafters plan, a routine task
+       escalates to Opus, three adversaries hand a finding to three blind
+       verifiers (two of three must reproduce it), the checkers report to
+       the lead, who stamps the ship, and the ship-check tags a release.
+       Every gate is written into the ledger and ticked before the marker
+       moves on. An 18 s round, and each one ships the next version. */
+    function crew(fig, svg) {
+      const one = s => svg.querySelector(s);
+      const token = one('.cw-token'), fill = one('.cw-fill'), up = one('.cw-up'), verdict = one('.cw-verdict'),
+        stamp = one('.cw-stamp'), tag = one('.cw-tag'), version = one('.cw-tag text');
+      const gates = $$('.cw-gate', svg), ticks = $$('.cw-tick', svg), msgs = $$('.cw-msg', svg);
+      const votes = $$('.cw-vote', svg).map(v => ({ yes: v.querySelector('.cw-yes'), no: v.querySelector('.cw-no') }));
+      const team = {};
+      $$('.cw-agent[data-a]', svg).forEach(node => {
+        const name = node.getAttribute('data-a');
+        (team[name] = team[name] || []).push(node);
+      });
+      /* who works when: [gate, from, to, stagger], in seconds after the
+         marker reaches the gate; a group's members start one stagger apart */
+      const SHIFT = {
+        orch: [0, 0.45, 1.1, 0], draft: [1, 0.1, 1.2, 0.2],
+        hard: [2, 0.15, 1.9, 0], build: [2, 0.2, 0.9, 0], test: [2, 1.2, 1.9, 0],
+        adv: [3, 0.1, 1.1, 0.15], ver: [3, 1.35, 2.5, 0.12],
+        check: [4, 0.1, 1, 0.1], docs: [4, 0.3, 1, 0], lead: [4, 1.2, 1.95, 0],
+        ship: [5, 0.1, 1.1, 0]
+      };
+      if (!token || !fill || !up || !verdict || !stamp || !tag || !version || gates.length !== 6 || ticks.length !== 6 ||
+        msgs.length !== 3 || votes.length !== 3 || votes.some(v => !v.yes || !v.no) ||
+        Object.keys(SHIFT).some(name => !team[name])) throw new Error('play markup');
+
+      const ROW = [116, 180, 244, 308, 372, 436], RAIL = 34, LEDGER = 584;
+      const WORK = [1.5, 1.7, 2.4, 3, 2.4, 1.6], MOVE = 0.5, HOLD = 2, FADE = 0.6;
+      const at = [], off = [];                    // when the marker reaches and leaves each gate
+      for (let g = 0, s = 0.3; g < 6; s += WORK[g] + MOVE, g++) { at.push(s); off.push(s + WORK[g]); }
+      const LOOP = off[5] + HOLD + FADE;
+      const lineTo = (x0, y0, x1, y1) => u => [mix(x0, x1, u), mix(y0, y1, u)];
+      const curve = (p, q, r) => u => [
+        (1 - u) * (1 - u) * p[0] + 2 * (1 - u) * u * q[0] + u * u * r[0],
+        (1 - u) * (1 - u) * p[1] + 2 * (1 - u) * u * q[1] + u * u * r[1]
+      ];
+      /* messages in flight: [gate, from, to, path]; at most three at once */
+      const MSG = [
+        [0, 0.05, 0.55, lineTo(LEDGER, ROW[0], 221, ROW[0])],      // every session starts by reading the ledger
+        [2, 0.6, 1.1, curve([447, 236], [398, 204], [350, 236])],   // a routine task escalates to Opus
+        [3, 0.85, 1.35, lineTo(375, ROW[3], 433, ROW[3])],          // the verifiers get the repro steps, nothing else
+        [4, 0.75, 1.3, lineTo(459, ROW[4], 221, ROW[4])],           // the checkers' verdicts reach the lead
+        [4, 0.8, 1.27, lineTo(344, ROW[4], 221, ROW[4])],
+        [4, 0.85, 1.24, lineTo(318, ROW[4], 221, ROW[4])]
+      ];
+      /* and every gate is written into the ledger before the marker moves on;
+         each record leaves from the end of its row's work, so it never
+         crosses the verdict or the stamp */
+      [221, 247, 490, 556, 290, 308].forEach((x, g) => MSG.push([g, WORK[g] - 0.6, WORK[g] - 0.2, lineTo(x, ROW[g], LEDGER, ROW[g])]));
+      const STAMP = stamp.getAttribute('transform') || '';
+      let t = 0, round = 0;
+
+      function markerY() {
+        for (let g = 0; g < 6; g++) {
+          if (t < at[g]) return g ? mix(ROW[g - 1], ROW[g], smooth((t - off[g - 1]) / MOVE)) : ROW[0];
+          if (t <= off[g]) return ROW[g];
+        }
+        return ROW[5];
+      }
+      function draw() {
+        const k = 1 - smooth((t - LOOP + FADE) / FADE);             // the finished round fades at the end
+        const y = markerY();
+        place(token, RAIL, y);
+        token.setAttribute('opacity', Math.min(smooth(t / at[0]), 1 - smooth((t - off[5]) / 0.4)).toFixed(2));
+        fill.setAttribute('stroke-dashoffset', (1 - (y - ROW[0]) / (ROW[5] - ROW[0])).toFixed(4));
+        fill.setAttribute('opacity', k.toFixed(2));
+        gates.forEach((gate, g) => gate.classList.toggle('done', t >= off[g] && t < LOOP - FADE));
+        ticks.forEach((tick, g) => tick.setAttribute('opacity', (smooth((t - off[g] + 0.2) / 0.2) * k).toFixed(2)));
+        Object.keys(SHIFT).forEach(name => {
+          const [g, from, to, step] = SHIFT[name];
+          team[name].forEach((node, i) => node.classList.toggle('on', t >= at[g] + from + i * step && t < at[g] + to));
+        });
+        let slot = 0;
+        MSG.forEach(([g, from, to, path]) => {
+          const u = (t - at[g] - from) / (to - from);
+          if (u < 0 || u > 1 || slot >= msgs.length) return;
+          const p = path(smooth(u)), node = msgs[slot++];
+          place(node, p[0], p[1]);
+          node.setAttribute('opacity', Math.min(1, u * 8, (1 - u) * 8).toFixed(2));
+        });
+        for (; slot < msgs.length; slot++) msgs[slot].setAttribute('opacity', '0');
+        up.setAttribute('opacity', (smooth((t - at[2] - 0.45) / 0.3) * k).toFixed(2));
+        const nay = (round + 2) % 3;                                // the verifier who cannot reproduce it
+        votes.forEach((v, i) => {
+          const o = (smooth((t - at[3] - 1.6 - i * 0.2) / 0.15) * k).toFixed(2);
+          v.yes.setAttribute('opacity', i === nay ? '0' : o);
+          v.no.setAttribute('opacity', i === nay ? o : '0');
+        });
+        verdict.setAttribute('opacity', (smooth((t - at[3] - 2.25) / 0.2) * k).toFixed(2));
+        const s = smooth((t - at[4] - 1.55) / 0.18);                 // the lead's stamp comes down
+        stamp.setAttribute('opacity', (s * k).toFixed(2));
+        stamp.setAttribute('transform', STAMP + ' scale(' + (1.35 - 0.35 * s).toFixed(3) + ')');
+        tag.setAttribute('opacity', (smooth((t - at[5] - 0.6) / 0.3) * k).toFixed(2));
+      }
+      function tick(dt) {
+        t += dt;
+        if (t >= LOOP) { t -= LOOP; round += 1; version.textContent = 'v1.' + round + '.0'; }
+        draw();
+      }
+      /* each round starts clean: no gate passed, nothing ticked, no release */
+      version.textContent = 'v1.0.0';
+      draw();
+      return tick;
+    }
+
+    const PLAY = { messi, hoops, crew };
     figs.forEach(fig => {
       const play = PLAY[fig.getAttribute('data-play')];
       const svg = $('svg', fig);
