@@ -200,73 +200,85 @@
         </figure>
         <div class="case-text">
           <h3 id="case-nas">Production values at home</h3>
-          <p class="desc">A NAS that backs up my phone photos and PC files and runs a handful of containerised apps.</p>
+          <p class="desc">A NAS that backs up my phone photos and PC files, and hosts my web apps.</p>
           <dl class="facts">
             <dt>Built</dt><dd>Two 18 TB Exos drives in SHR-1 on Btrfs, daily snapshots kept 90 days and monthly ones kept a year, Docker apps deployed from a 2 TB SSD, and Prometheus with Grafana.</dd>
-            <dt>Result</dt><dd>Single-drive fault tolerance, instant rollback after a deletion, and remote access through one Cloudflare Zero Trust tunnel with no open ports.</dd>
-            <dt>Tools</dt><dd>Synology DSM, Docker, Grafana, Cloudflare Zero Trust</dd>
+            <dt>Result</dt><dd>Single-drive fault tolerance, instant rollback after a deletion, and an air-gapped copy every few months.</dd>
+            <dt>Tools</dt><dd>Synology DSM, Btrfs, Docker, Prometheus, Grafana</dd>
           </dl>
           <div class="links">
             <a href="blog.html#home-nas">Read the write-up<span class="visually-hidden"> on the home NAS</span></a>
-            <a href="https://shop.farmavetservices.com" target="_blank" rel="noopener">Visit the Django shop</a>
           </div>
         </div>
       </article>
 
-      <article class="case" aria-labelledby="case-server">
+      <article class="case" aria-labelledby="case-hosting">
         <figure class="case-fig diagram">
           <div class="diagram-sheet">
             <svg viewBox="0 0 720 440" role="img" aria-labelledby="dg-title">
-              <title id="dg-title">Home server diagram. On an Ubuntu VM, a YouTube pipeline and an FTP ingest service feed exporters, then Prometheus, then Grafana, with Uptime Kuma alongside. cloudflared opens an outbound tunnel through the home router to Cloudflare Zero Trust, which serves the ssh, grafana and up hostnames.</title>
+              <title id="dg-title">The NAS drawn as a network. On the Synology DS925+, the GTA 6 Shorts generator gets each script from the Gemini API, then voices it, renders the video and uploads it to YouTube Shorts. Seven web apps run beside it in Docker: Treasury Vault, the Farmavet shop, 3ayle Award, Universal Clipboard, Clash Royale Stats, Fit Track and this site’s visit statistics. cloudflared carries them through an outbound tunnel, over either of two ISP lines, to Cloudflare Zero Trust, which serves seven hostnames and asks for a login on the private ones. No inbound ports are open.</title>
               <rect class="dg-frame" x="12" y="12" width="456" height="416" rx="6"/>
-              <text class="dg-h" x="32" y="42">Ubuntu VM</text>
-              <text class="dg-s" x="116" y="42">systemd services</text>
-              <rect class="dg-box" x="36" y="64" width="196" height="52" rx="4"/>
-              <text class="dg-t" x="52" y="95">YouTube pipeline</text>
-              <rect class="dg-box" x="252" y="64" width="192" height="52" rx="4"/>
-              <text class="dg-t" x="268" y="95">FTP media ingest</text>
-              <path class="dg-line" pathLength="1" d="M134 116 V144 M348 116 V144 M96 144 H348 M96 144 V166"/>
-              <path class="dg-arrow" pathLength="1" d="M91 162 L96 170 L101 162"/>
-              <rect class="dg-box" x="36" y="172" width="120" height="52" rx="4"/>
-              <text class="dg-t" x="52" y="203">Exporters</text>
-              <rect class="dg-box" x="180" y="172" width="128" height="52" rx="4"/>
-              <text class="dg-t" x="196" y="203">Prometheus</text>
-              <rect class="dg-box" x="332" y="172" width="112" height="52" rx="4"/>
-              <text class="dg-t" x="348" y="203">Grafana</text>
-              <path class="dg-line" pathLength="1" d="M156 198 H174 M308 198 H326"/>
-              <path class="dg-arrow" pathLength="1" d="M170 193 L178 198 L170 203 M322 193 L330 198 L322 203"/>
-              <rect class="dg-box" x="332" y="248" width="112" height="52" rx="4"/>
-              <text class="dg-t" x="348" y="279">Uptime Kuma</text>
-              <path class="dg-thin" d="M444 198 H456 V322 H134 V344 M444 274 H456"/>
-              <rect class="dg-key" x="36" y="344" width="196" height="52" rx="4"/>
-              <text class="dg-t" x="52" y="375">cloudflared</text>
+              <text class="dg-h" x="32" y="42">Synology DS925+</text>
+              <text class="dg-s" x="36" y="68">GTA 6 Shorts generator</text>
+              <rect class="dg-box" x="36" y="80" width="84" height="52" rx="4"/>
+              <text class="dg-t" x="50" y="111">Script</text>
+              <rect class="dg-box" x="144" y="80" width="84" height="52" rx="4"/>
+              <text class="dg-t" x="158" y="111">Voice</text>
+              <rect class="dg-box" x="252" y="80" width="84" height="52" rx="4"/>
+              <text class="dg-t" x="266" y="111">Video</text>
+              <rect class="dg-box" x="360" y="80" width="84" height="52" rx="4"/>
+              <text class="dg-t" x="374" y="111">Upload</text>
+              <path class="dg-line" pathLength="1" d="M120 106 H138 M228 106 H246 M336 106 H354"/>
+              <path class="dg-arrow" pathLength="1" d="M134 101 L142 106 L134 111 M242 101 L250 106 L242 111 M350 101 L358 106 L350 111"/>
+              <path class="dg-line" pathLength="1" d="M548 164 H78 V138"/>
+              <path class="dg-arrow" pathLength="1" d="M73 142 L78 134 L83 142"/>
+              <path class="dg-line" pathLength="1" d="M444 106 H542"/>
+              <path class="dg-arrow" pathLength="1" d="M538 101 L546 106 L538 111"/>
+              <rect class="dg-box" x="36" y="192" width="408" height="128" rx="4"/>
+              <text class="dg-t" x="52" y="218">Seven web apps, in Docker</text>
+              <text class="dg-s" x="52" y="242">Treasury Vault</text>
+              <text class="dg-s" x="52" y="262">Farmavet shop</text>
+              <text class="dg-s" x="52" y="282">3ayle Award</text>
+              <text class="dg-s" x="52" y="302">Visit statistics</text>
+              <text class="dg-s" x="252" y="242">Universal Clipboard</text>
+              <text class="dg-s" x="252" y="262">Clash Royale Stats</text>
+              <text class="dg-s" x="252" y="282">Fit Track</text>
+              <path class="dg-thin" d="M134 320 V352"/>
+              <rect class="dg-key" x="36" y="352" width="196" height="52" rx="4"/>
+              <text class="dg-t" x="52" y="383">cloudflared</text>
               <path class="dg-edge" d="M500 14 V426"/>
-              <text class="dg-s" x="512" y="40">Home router</text>
+              <text class="dg-s" x="512" y="40">Two ISP lines</text>
               <text class="dg-s" x="512" y="58">no inbound ports</text>
-              <path class="dg-tunnel" pathLength="1" d="M232 370 H548"/>
-              <text class="dg-s" x="300" y="358">outbound tunnel</text>
-              <rect class="dg-box" x="548" y="236" width="160" height="84" rx="4"/>
-              <text class="dg-s" x="562" y="262">ssh.peterfarah.com</text>
-              <text class="dg-s" x="562" y="284">grafana.peterfarah.com</text>
-              <text class="dg-s" x="562" y="306">up.peterfarah.com</text>
-              <path class="dg-line" pathLength="1" d="M628 320 V336"/>
-              <rect class="dg-box" x="548" y="336" width="160" height="68" rx="4"/>
-              <text class="dg-t" x="564" y="364">Cloudflare</text>
-              <text class="dg-t" x="564" y="386">Zero Trust</text>
+              <path class="dg-tunnel" pathLength="1" d="M232 368 H548"/>
+              <path class="dg-tunnel" pathLength="1" d="M232 388 H548"/>
+              <text class="dg-s" x="252" y="358">outbound tunnel</text>
+              <text class="dg-s" x="506" y="358">ISP 1</text>
+              <text class="dg-s" x="506" y="404">ISP 2</text>
+              <rect class="dg-box" x="548" y="80" width="160" height="52" rx="4"/>
+              <text class="dg-t" x="564" y="111">YouTube Shorts</text>
+              <rect class="dg-box" x="548" y="142" width="160" height="44" rx="4"/>
+              <text class="dg-t" x="564" y="169">Gemini API</text>
+              <rect class="dg-box" x="548" y="312" width="160" height="104" rx="4"/>
+              <text class="dg-t" x="564" y="340">Cloudflare</text>
+              <text class="dg-t" x="564" y="362">Zero Trust</text>
+              <text class="dg-s" x="564" y="388">seven hostnames</text>
+              <text class="dg-s" x="564" y="406">Access logins</text>
             </svg>
           </div>
-          <figcaption class="cap">The home server, redrawn from my original sketch.</figcaption>
+          <figcaption class="cap"><b>The NAS as a network.</b> It dials out to Cloudflare over either ISP, so nothing at home has to open a port.</figcaption>
         </figure>
         <div class="case-text">
-          <h3 id="case-server">If I do it twice, it’s a pipeline</h3>
-          <p class="desc">An Ubuntu VM that runs my Python services as managed systemd units, with monitoring designed in from the start.</p>
+          <h3 id="case-hosting">Two lines in, one tunnel out</h3>
+          <p class="desc">The NAS is also my server. Seven web apps reach the internet through one Cloudflare Zero Trust tunnel, a pipeline turns out GTA 6 YouTube Shorts, and two ISPs keep it all online.</p>
           <dl class="facts">
-            <dt>Built</dt><dd>A YouTube pipeline from script to upload, a Python FTP server for media from my phone, and a custom Prometheus exporter.</dd>
-            <dt>Result</dt><dd>Services restart on failure, task metrics show up in Grafana, and SSH, Grafana and uptime pages are reached through Zero Trust.</dd>
-            <dt>Tools</dt><dd>Python, systemd, FFmpeg, Prometheus, Grafana, Uptime Kuma</dd>
+            <dt>Built</dt><dd>Seven web apps in Docker, each on its own hostname, and a Shorts generator in which Gemini writes the script and the pipeline voices, renders and uploads it.</dd>
+            <dt>Result</dt><dd>Either ISP can drop without taking anything offline, the tunnel needs no open ports, and the private apps sit behind a Cloudflare Access login.</dd>
+            <dt>Tools</dt><dd>Docker, Cloudflare Zero Trust, Python, Gemini API, YouTube Data API</dd>
           </dl>
           <div class="links">
-            <a href="blog.html#home-server">Read the write-up<span class="visually-hidden"> on the home server</span></a>
+            <a href="server.html">See what it hosts</a>
+            <a href="blog.html#nas-network">Read the write-up<span class="visually-hidden"> on the NAS’s network and services</span></a>
+            <a href="https://shop.farmavetservices.com" target="_blank" rel="noopener">Visit the Django shop</a>
           </div>
         </div>
       </article>
@@ -690,7 +702,7 @@
     <div class="menu-body">
       <ul class="menu-list">
         <li><a href="index.html#projects"><span class="t">Work</span><span class="d">Projects, experience and contact</span></a></li>
-        <li><a href="blog.html"><span class="t">Research</span><span class="d">Three long write-ups</span></a></li>
+        <li><a href="blog.html"><span class="t">Research</span><span class="d">Two long write-ups</span></a></li>
         <li><a href="FUN/AQMgame.html"><span class="t">Simulator</span><span class="d">Seven queue algorithms, live</span></a></li>
         <li><a href="server.html"><span class="t">Homelab</span><span class="d">Services I run at home</span></a></li>
         <li><a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" target="_blank" rel="noopener"><span class="t">CV</span><span class="d">Download as a PDF</span></a></li>

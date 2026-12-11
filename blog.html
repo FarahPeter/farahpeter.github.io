@@ -9,7 +9,7 @@
        nothing is saved (no flash), and marks the document as script-capable. -->
   <script>(function(){var d=document.documentElement,t=null;d.classList.add('js');try{t=localStorage.getItem('pf-theme');}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}d.setAttribute('data-theme',t);})();</script>
   <title>Peter Farah | Research &amp; Technical Blog</title>
-  <meta name="description" content="Technical write-ups on AQM classification research, home server infrastructure, and network automation by Peter Farah.">
+  <meta name="description" content="Technical write-ups by Peter Farah: AQM classification research, and the Synology NAS that stores his backups and hosts his services over two ISPs.">
   <link rel="canonical" href="https://peterfarah.com/blog.html">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta property="og:site_name" content="Peter Farah">
@@ -17,14 +17,14 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://peterfarah.com/blog.html">
   <meta property="og:title" content="Peter Farah | Research &amp; Technical Blog">
-  <meta property="og:description" content="Write-ups on AQM classification, home server architecture, and network automation.">
+  <meta property="og:description" content="Write-ups on AQM classification and a self-hosted NAS: storage, services, two ISPs and Zero Trust.">
   <meta property="og:image" content="https://peterfarah.com/Files/images/og/og-blog.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Research and technical blog by Peter Farah: fingerprinting the queue">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Peter Farah | Research &amp; Technical Blog">
-  <meta name="twitter:description" content="Write-ups on AQM classification, home server architecture, and network automation.">
+  <meta name="twitter:description" content="Write-ups on AQM classification and a self-hosted NAS: storage, services, two ISPs and Zero Trust.">
   <meta name="twitter:image" content="https://peterfarah.com/Files/images/og/og-blog.jpg">
   <link rel="icon" href="Files/images/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231F3B30'/><path d='M5 24H27' stroke='%23EEEADC' stroke-width='1.5'/><path d='M7 24Q16 2 25 24' fill='none' stroke='%23E0A846' stroke-width='3' stroke-linecap='round'/></svg>">
@@ -54,20 +54,10 @@
       },
       {
         "@type": "BlogPosting",
-        "@id": "https://peterfarah.com/blog.html#home-server",
-        "url": "https://peterfarah.com/blog.html#home-server",
-        "headline": "Home Server Infrastructure, Automation & Observability Platform",
-        "description": "A self-hosted Ubuntu server running Python services, an automated YouTube pipeline, Prometheus and Grafana, exposed through Cloudflare Zero Trust.",
-        "image": "https://peterfarah.com/Files/images/Blog/HomeServer/FullArchitecture-1467.jpg",
-        "author": { "@id": "https://peterfarah.com/#person" },
-        "inLanguage": "en"
-      },
-      {
-        "@type": "BlogPosting",
         "@id": "https://peterfarah.com/blog.html#home-nas",
         "url": "https://peterfarah.com/blog.html#home-nas",
-        "headline": "Enterprise-Grade Home Storage: Synology DS925+",
-        "description": "A Synology DS925+ with two 18 TB drives in SHR-1, Btrfs snapshots, Docker apps and a single Cloudflare Zero Trust tunnel.",
+        "headline": "Enterprise-Grade Home Storage and Hosting: Synology DS925+",
+        "description": "A Synology DS925+ with two 18 TB drives in SHR-1 and Btrfs snapshots that hosts seven web apps and a GTA 6 Shorts generator behind one Cloudflare Zero Trust tunnel, on two ISPs.",
         "image": "https://peterfarah.com/Files/images/Blog/NAS/NAS_main-1600.jpg",
         "author": { "@id": "https://peterfarah.com/#person" },
         "inLanguage": "en"
@@ -107,7 +97,7 @@
       <div class="hero-copy">
         <h1 class="hero-name hero-title" id="research-title">Research</h1>
         <p class="hero-lede">Long write-ups on network analysis, automation and self-hosting.</p>
-        <p class="hero-text">What I built, how it works and what it showed: a research project from my internship in France, and two systems I run at home.</p>
+        <p class="hero-text">What I built, how it works and what it showed: a research project from my internship in France, and the NAS I run at home.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#aqm-research">Read the AQM research</a>
           <a class="btn btn-ghost" href="FUN/AQMgame.html">Try the queue simulator</a>
@@ -156,23 +146,15 @@
                 <li><a href="#aqm-conclusion">Conclusion</a></li>
               </ol>
             </li>
-            <li><a href="#home-server">Home server</a>
-              <ol>
-                <li><a href="#server-architecture">Architecture</a></li>
-                <li><a href="#server-youtube">YouTube pipeline</a></li>
-                <li><a href="#server-ftp">Media ingestion</a></li>
-                <li><a href="#server-observability">Observability</a></li>
-                <li><a href="#server-zero-trust">Zero Trust access</a></li>
-                <li><a href="#server-principles">Principles</a></li>
-              </ol>
-            </li>
             <li><a href="#home-nas">Home NAS</a>
               <ol>
                 <li><a href="#nas-storage">Storage and file system</a></li>
                 <li><a href="#nas-snapshots">Snapshots</a></li>
                 <li><a href="#nas-workflows">Backups and cold storage</a></li>
-                <li><a href="#nas-network">Network</a></li>
+                <li><a href="#nas-network">Network and two ISPs</a></li>
                 <li><a href="#nas-containers">Containers</a></li>
+                <li><a href="#nas-services">What it hosts</a></li>
+                <li><a href="#nas-shorts">GTA 6 Shorts</a></li>
                 <li><a href="#nas-zero-trust">Zero Trust access</a></li>
               </ol>
             </li>
@@ -322,133 +304,11 @@
             </div>
           </article>
 
-          <!-- ========================= Write-up 2: home server ========================= -->
-          <article class="post" id="home-server" aria-labelledby="server-title">
-            <header>
-              <h2 class="post-title" id="server-title">Home server infrastructure, automation and observability</h2>
-              <p class="post-stand">A self-hosted Ubuntu server running Python services, an automated YouTube pipeline, Prometheus and Grafana, exposed through Cloudflare Zero Trust.</p>
-            </header>
-
-            <div class="prose">
-              <p>I designed and deployed a self-hosted Ubuntu server environment operating as a personal cloud, automation engine, and monitoring platform. The system runs continuously and hosts multiple production-grade Python services, supported by a full observability stack and secured through a Zero Trust architecture.</p>
-              <figure class="print">
-                <picture>
-                  <source type="image/webp" srcset="Files/images/Blog/HomeServer/FullArchitecture-900.webp 900w, Files/images/Blog/HomeServer/FullArchitecture-1467.webp 1467w" sizes="(max-width: 900px) calc(100vw - 60px), 780px">
-                  <img src="Files/images/Blog/HomeServer/FullArchitecture-1467.jpg" width="1467" height="1507" loading="lazy" decoding="async" alt="Hand-drawn architecture sketch: Python YouTube and FTP services on the server, a Cloudflare secure tunnel replacing NAT port forwarding, SSH portal and request-access pages, and a Grafana usage monitor.">
-                </picture>
-                <figcaption><b>Figure 1.</b> How the pieces connect: services, tunnel, access pages and monitoring, in my original sketch.</figcaption>
-              </figure>
-
-              <h3 id="server-architecture">Infrastructure architecture</h3>
-              <ul>
-                <li><strong>Ubuntu Server (VM-based):</strong> Centralised host running all automation and monitoring services.</li>
-                <li><strong>Systemd-managed services:</strong> All Python applications run as managed services with automatic restart policies and failure handling.</li>
-                <li><strong>Isolated Python virtual environments:</strong> Dependency separation for reliability and maintainability.</li>
-                <li><strong>Structured logging:</strong> JSON-based logs for automation tasks and service health tracking.</li>
-              </ul>
-
-              <h3 id="server-youtube">Fully automated YouTube content pipeline</h3>
-              <p>I developed a complete end-to-end automated YouTube publishing system that generates content, converts it to media, assembles the final video, and uploads it without manual intervention.</p>
-              <h4>1. Content generation layer</h4>
-              <ul>
-                <li>Integration with the <strong>Google Gemini API</strong> for automated script generation.</li>
-                <li>Automatic fallback to an older Gemini model when API rate limits or quota limits are reached.</li>
-                <li>Structured JSON parsing to extract titles, descriptions, and script bodies reliably.</li>
-              </ul>
-              <h4>2. Media processing pipeline</h4>
-              <ul>
-                <li>Text-to-Speech generation using API-based voice synthesis.</li>
-                <li>Automated audio normalisation and processing.</li>
-                <li>Video rendering using programmatic video assembly.</li>
-                <li>Dynamic audio overlay and synchronisation between narration and visuals.</li>
-                <li>FFmpeg-based encoding and final export pipeline.</li>
-              </ul>
-              <h4>3. YouTube integration</h4>
-              <ul>
-                <li>Secure OAuth-based integration with the YouTube Data API.</li>
-                <li>Automated upload with metadata injection (title, description, tags, visibility).</li>
-                <li>Upload status monitoring and structured success/failure logging.</li>
-              </ul>
-              <p>The entire pipeline is orchestrated through Python, with exception handling, retry mechanisms, and logging to handle API limits and transient failures.</p>
-
-              <h3 id="server-ftp">Custom media ingestion service (Python FTP server)</h3>
-              <p>To support content workflows, I implemented a lightweight Python-based FTP server that enables secure transfer of media files from my mobile device directly to the server.</p>
-              <ul>
-                <li>Dedicated service for controlled upload of images and videos.</li>
-                <li>Directory-based separation for automated processing pipelines.</li>
-                <li>Runs as a managed background service with restart policies.</li>
-                <li>Monitored via Prometheus exporter for service health and activity metrics.</li>
-              </ul>
-
-              <h3 id="server-observability">Observability and monitoring stack</h3>
-              <p>The server is instrumented with full-stack monitoring to ensure continuous visibility into system performance and application health.</p>
-              <h4>1. Infrastructure monitoring</h4>
-              <ul>
-                <li><strong>Prometheus</strong> collects system-level metrics (CPU, RAM, disk I/O, network).</li>
-                <li><strong>Grafana</strong> dashboards provide real-time visualisation and historical trend analysis.</li>
-              </ul>
-              <figure class="print">
-                <img src="Files/images/Blog/HomeServer/Grafana2.JPG" width="1918" height="842" loading="lazy" decoding="async" alt="Grafana dashboard of host metrics: CPU, memory, disk I/O and network throughput over time.">
-                <figcaption><b>Figure 2.</b> Host metrics in Grafana: CPU, memory, disk and network over time.</figcaption>
-              </figure>
-              <h4>2. Custom application metrics</h4>
-              <ul>
-                <li>Developed a custom Python Prometheus exporter.</li>
-                <li>Exposes service state (running, failed, restarting).</li>
-                <li>Exports task-level metrics such as upload success rate, processing duration, and error counters.</li>
-                <li>Tracks FTP server activity and connection statistics.</li>
-              </ul>
-              <figure class="print">
-                <img src="Files/images/Blog/HomeServer/Grafana.JPG" width="1914" height="690" loading="lazy" decoding="async" alt="Grafana dashboard fed by the custom Python exporter: service states, upload success rate, processing durations and FTP activity.">
-                <figcaption><b>Figure 3.</b> The custom exporter’s dashboard: service states, upload success rate, processing time and FTP activity.</figcaption>
-              </figure>
-              <h4>3. Uptime monitoring</h4>
-              <ul>
-                <li>Deployed Uptime Kuma to monitor:
-                  <ul>
-                    <li>Ubuntu server availability</li>
-                    <li>peterfarah.com</li>
-                    <li>farmavetservices.com</li>
-                  </ul>
-                </li>
-                <li>Alerting mechanisms for downtime detection.</li>
-              </ul>
-              <figure class="print">
-                <img src="Files/images/Blog/HomeServer/Uptime.JPG" width="1899" height="894" loading="lazy" decoding="async" alt="Uptime Kuma status page listing the server, peterfarah.com and farmavetservices.com monitors with their response-time history.">
-                <figcaption><b>Figure 4.</b> Uptime Kuma watching the server, peterfarah.com and farmavetservices.com.</figcaption>
-              </figure>
-
-              <h3 id="server-zero-trust">Zero Trust remote access architecture</h3>
-              <p>Instead of exposing services via port forwarding, I implemented <strong>Cloudflare Zero Trust Tunnel</strong> to securely expose internal services while keeping the server protected behind NAT.</p>
-              <figure class="print">
-                <img src="Files/images/Blog/HomeServer/cloudflareAplications.JPG" width="1593" height="215" loading="lazy" decoding="async" alt="Cloudflare Zero Trust application list for the SSH, Grafana and uptime hostnames.">
-                <figcaption><b>Figure 5.</b> The Zero Trust applications for the SSH, Grafana and uptime hostnames.</figcaption>
-              </figure>
-              <ul>
-                <li>Secure SSH access via <code>ssh.peterfarah.com</code>.</li>
-                <li>Grafana dashboard accessible at <code>grafana.peterfarah.com</code>.</li>
-                <li>Uptime dashboard accessible at <code>up.peterfarah.com</code>.</li>
-                <li>Request limited access: <a href="https://access.peterfarah.com" target="_blank" rel="noopener"><code>access.peterfarah.com</code></a>.</li>
-                <li>No inbound ports opened on the router.</li>
-                <li>Access control policies enforced at the Cloudflare layer.</li>
-              </ul>
-
-              <h3 id="server-principles">Engineering principles applied</h3>
-              <ul>
-                <li>Automation-first system design</li>
-                <li>Resilience through fallback mechanisms and service restart policies</li>
-                <li>Structured observability with custom instrumentation</li>
-                <li>Secure-by-design remote access using Zero Trust architecture</li>
-                <li>Production-style service orchestration in a self-hosted environment</li>
-              </ul>
-            </div>
-          </article>
-
-          <!-- ========================= Write-up 3: home NAS ========================= -->
+          <!-- ========================= Write-up 2: home NAS ========================= -->
           <article class="post" id="home-nas" aria-labelledby="nas-title">
             <header>
-              <h2 class="post-title" id="nas-title">Enterprise-grade home storage on a Synology DS925+</h2>
-              <p class="post-stand">A Synology DS925+ with two 18 TB drives in SHR-1, Btrfs snapshots, Docker apps and a single Cloudflare Zero Trust tunnel.</p>
+              <h2 class="post-title" id="nas-title">Enterprise-grade home storage and hosting on a Synology DS925+</h2>
+              <p class="post-stand">A Synology DS925+ with two 18 TB drives in SHR-1 and Btrfs snapshots that also hosts seven web apps and a GTA 6 Shorts generator, behind one Cloudflare Zero Trust tunnel and on two ISPs.</p>
               <figure class="post-cover tall print">
                 <picture>
                   <source type="image/webp" srcset="Files/images/Blog/NAS/NAS_main-900.webp 900w, Files/images/Blog/NAS/NAS_main-1600.webp 1600w" sizes="(max-width: 900px) calc(100vw - 60px), 780px">
@@ -459,7 +319,7 @@
             </header>
 
             <div class="prose">
-              <p>To support growing data requirements and ensure reliable backups for the home infrastructure, a dedicated Network Attached Storage (NAS) solution was implemented. The architecture centers around a <strong>Synology DS925+</strong>, populated with dual <strong>18 TB Seagate Exos</strong> enterprise-grade hard drives.</p>
+              <p>To support growing data requirements and ensure reliable backups for the home infrastructure, a dedicated Network Attached Storage (NAS) solution was implemented. The architecture centers around a <strong>Synology DS925+</strong>, populated with dual <strong>18 TB Seagate Exos</strong> enterprise-grade hard drives. It now hosts my services as well: seven web apps and a pipeline that makes YouTube Shorts, published through one Cloudflare tunnel and online over two ISPs.</p>
 
               <h3 id="nas-storage">Storage configuration and file system</h3>
               <p>The drives are configured using <strong>Synology Hybrid RAID (SHR1)</strong>, which is more flexible and easier to expand than traditional RAID 5. To protect against bit rot, the volumes use the <strong>Btrfs file system</strong>, which adds data scrubbing and snapshots.</p>
@@ -470,26 +330,58 @@
               <h3 id="nas-workflows">Automated workflows and cold storage</h3>
               <p>The NAS is the central, self-hosted hub for several backup streams. <strong>Synology Photos</strong> syncs mobile media over the network, entirely within a Zero Trust environment, and the NAS also continuously backs up important files from the main PC. For disaster recovery, any data that lives only on the NAS is copied by hand to an offline cold-storage drive every few months, so there is always an air-gapped fallback.</p>
 
-              <h3 id="nas-network">Network integration and transfer speeds</h3>
-              <p>To avoid local network bottlenecks during large file transfers and media syncing, a dedicated <strong>5GHz-capable OpenWrt router</strong> was added to the local network. It provides fast, low-latency Wi-Fi, so the NAS isn’t held back by the ISP’s standard equipment.</p>
+              <h3 id="nas-network">Two ISPs and the local network</h3>
+              <p>The NAS is connected to <strong>two internet providers</strong> for redundancy, so losing one line doesn’t take down what it hosts. The tunnel described below is an outbound connection, so it works over either line and neither needs a port opened.</p>
+              <p>To avoid local network bottlenecks during large file transfers and media syncing, a dedicated <strong>5GHz-capable OpenWrt router</strong> was added to the local network. It provides fast, low-latency Wi-Fi, so the NAS isn’t held back by the ISPs’ standard equipment.</p>
 
-              <h3 id="nas-containers">Containerized applications and observability</h3>
-              <p>The NAS also hosts applications in Docker containers. The observability stack includes <strong>Prometheus</strong> and <strong>Grafana</strong> (operating on host networking) alongside an <strong>SNMP exporter</strong> to monitor system health, storage metrics, and network performance. Additionally, the NAS hosts a custom-built Python application (<strong>Treasury Vault</strong>) for financial tracking and bookkeeping.</p>
+              <h3 id="nas-containers">Containerised applications and observability</h3>
+              <p>The web apps run in Docker under Container Manager, deployed from the 2 TB SSD in the M.2 slot. The observability stack includes <strong>Prometheus</strong> and <strong>Grafana</strong> (operating on host networking) alongside an <strong>SNMP exporter</strong> to monitor system health, storage metrics, and network performance.</p>
               <figure class="print">
                 <img src="Files/images/Blog/NAS/containersProject.JPG" width="966" height="190" loading="lazy" decoding="async" alt="Synology Container Manager project list: the observability stack, the Treasury Vault app and the Cloudflare tunnel.">
-                <figcaption><b>Figure 1.</b> Container Manager: the observability stack, Treasury Vault and the Cloudflare tunnel.</figcaption>
+                <figcaption><b>Figure 1.</b> Container Manager when the NAS ran three projects: the observability stack, Treasury Vault and the tunnel, each in its own folder.</figcaption>
               </figure>
 
-              <h3 id="nas-zero-trust">Centralized Zero Trust architecture</h3>
-              <p>Instead of exposing services via port forwarding, a centralised <strong>Cloudflare Zero Trust Tunnel</strong> is deployed as a standalone Docker container. Rather than running a separate tunnel for each individual application, this single global gateway handles routing to multiple services (including Grafana, and Treasury Vault) by mapping Cloudflare Public Hostnames directly to the NAS’s local IP and corresponding container ports. This architecture drastically simplifies the deployment of new services while maintaining strict access control and isolating the internal network.</p>
-              <figure class="print">
-                <img src="Files/images/Blog/NAS/cloudflareapps.JPG" width="1433" height="557" loading="lazy" decoding="async" alt="Cloudflare Zero Trust public hostnames mapped to the NAS containers.">
-                <figcaption><b>Figure 2.</b> Public hostnames mapped to the NAS containers.</figcaption>
-              </figure>
+              <h3 id="nas-services">What it hosts</h3>
+              <p>Seven applications are published from the NAS, each on its own hostname:</p>
               <ul>
-                <li>Grafana dashboard accessible at <code>nas-grafana.peterfarah.com</code>.</li>
+                <li><strong>Treasury Vault</strong> at <code>nas-vaultprod.peterfarah.com</code>, my own Python app for bookkeeping and financial tracking.</li>
+                <li><strong>Farmavet Services Shop</strong> at <code>shop.farmavetservices.com</code>, a Django shop.</li>
+                <li><strong>3ayle Award</strong> at <code>awards.peterfarah.com</code>.</li>
+                <li><strong>Universal Clipboard</strong> at <code>clipboard.peterfarah.com</code>.</li>
+                <li><strong>Clash Royale Stats</strong> at <code>clashroyal.peterfarah.com</code>.</li>
+                <li><strong>Fit Track</strong> at <code>pushup.peterfarah.com</code>.</li>
+                <li>The collector behind this site’s visit statistics, described on the <a href="privacy.html">privacy page</a>.</li>
+              </ul>
+              <p>The <a href="server.html">Homelab page</a> lists the first six, with a live check from your browser of whether each one answers.</p>
+
+              <h3 id="nas-shorts">GTA 6 Shorts generator</h3>
+              <p>The NAS also runs a pipeline that writes, produces and uploads YouTube Shorts about GTA 6, with no one at the keyboard.</p>
+              <h4>1. Script</h4>
+              <ul>
+                <li>The <strong>Google Gemini API</strong> writes each script.</li>
+                <li>Structured JSON output, so the title, description and script body parse reliably.</li>
+                <li>Automatic fallback to an older Gemini model when rate or quota limits are reached.</li>
+              </ul>
+              <h4>2. Media</h4>
+              <ul>
+                <li>Text-to-speech narration, with the audio normalised.</li>
+                <li>Programmatic video assembly in the vertical Shorts format, with narration and visuals in sync.</li>
+                <li>FFmpeg-based encoding and export.</li>
+              </ul>
+              <h4>3. Upload</h4>
+              <ul>
+                <li>OAuth-based upload through the <strong>YouTube Data API</strong>.</li>
+                <li>Title, description, tags and visibility set automatically.</li>
+                <li>Every upload’s success or failure logged.</li>
+              </ul>
+              <p>Python orchestrates the whole run, with retries and exception handling for API limits and transient failures.</p>
+
+              <h3 id="nas-zero-trust">Centralized Zero Trust architecture</h3>
+              <p>Instead of exposing services via port forwarding, a centralised <strong>Cloudflare Zero Trust Tunnel</strong> is deployed as a standalone Docker container. Rather than running a separate tunnel for each application, this single gateway routes all seven by mapping each public hostname to its container’s port on the NAS. This architecture drastically simplifies the deployment of new services while maintaining strict access control and isolating the internal network.</p>
+              <ul>
+                <li>Seven public hostnames, one tunnel.</li>
                 <li>No inbound ports opened on the router.</li>
-                <li>Access control policies enforced at the Cloudflare layer.</li>
+                <li>Access control policies enforced at the Cloudflare layer: Treasury Vault, Universal Clipboard and Fit Track ask for a login before a request ever reaches home.</li>
               </ul>
             </div>
 
@@ -534,7 +426,7 @@
     <div class="menu-body">
       <ul class="menu-list">
         <li><a href="index.html#projects"><span class="t">Work</span><span class="d">Projects, experience and contact</span></a></li>
-        <li><a href="blog.html" aria-current="page"><span class="t">Research</span><span class="d">Three long write-ups</span></a></li>
+        <li><a href="blog.html" aria-current="page"><span class="t">Research</span><span class="d">Two long write-ups</span></a></li>
         <li><a href="FUN/AQMgame.html"><span class="t">Simulator</span><span class="d">Seven queue algorithms, live</span></a></li>
         <li><a href="server.html"><span class="t">Homelab</span><span class="d">Services I run at home</span></a></li>
         <li><a href="Files/CV/CV_V16/CV-Peter_Farah.pdf" target="_blank" rel="noopener"><span class="t">CV</span><span class="d">Download as a PDF</span></a></li>
