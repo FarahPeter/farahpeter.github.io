@@ -8,6 +8,38 @@ deployed state.
 
 ## [Unreleased]
 
+### Changed: the NAS hosts everything, on two ISPs; the Ubuntu machine leaves (11 December 2026)
+
+At the owner's request, the site follows his new home setup: the NAS is now
+connected to two ISPs for redundancy, publishes seven applications through one
+Cloudflare Zero Trust tunnel and runs a GTA 6 YouTube Shorts generator with
+Gemini, while the Ubuntu machine project leaves the site.
+
+- **Selected work.** The home-server case gives way to "Two lines in, one
+  tunnel out": the NAS as a server, with seven web apps, the Shorts generator
+  and two ISPs. Its ink diagram is redrawn to match: the Shorts pipeline from
+  a Gemini script to YouTube, the seven apps, and cloudflared's outbound
+  tunnel as two brass lines, one per ISP. It still draws its wires the first
+  time it is seen. The NAS storage case keeps its model and hands the tunnel
+  and the shop link to the new case.
+- **Research.** The home-server write-up is retired. The NAS write-up gains
+  "Two ISPs and the local network", "What it hosts" (the seven applications
+  and their hostnames) and "GTA 6 Shorts generator", and its Zero Trust
+  section now covers all seven routes. The reading map, the structured data,
+  the descriptions and the menu ("Two long write-ups") follow.
+- **Homelab.** The list matches the applications the NAS publishes: 3ayle
+  Award joins, and `farmavetservices.com` leaves, since GitHub Pages serves
+  it. A note names the two that have no page to open (the visit-statistics
+  collector and the Shorts generator). The parked Ubuntu VM group is removed.
+- **Assets.** The twelve home-server screenshots and the outdated Cloudflare
+  routes screenshot (it showed the Ubuntu machine's applications) leave the
+  repository.
+- **Phones.** The diagram's labels are drawn larger on narrow screens, as
+  the crew's are.
+- **Checks.** The homepage test checks the diagram's two tunnel lines and
+  that the Ubuntu machine has left the selected work; the research test
+  checks two write-ups and that `#home-server` is gone.
+
 ### Added: the AI crew; Experience and education runs newest first (5 December 2026)
 
 At the owner's request, the home page now says how he works with AI,

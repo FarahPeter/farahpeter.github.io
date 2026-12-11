@@ -998,6 +998,10 @@ html.bg-hidden .trace-run, html.bg-hidden .trace-draw { animation-play-state: pa
   .cw-sub { font-size: 14px; }
   .cw-gt { font-size: 17px; }
   .cw-gn { font-size: 14px; }
+  /* and the NAS network */
+  .dg-h { font-size: 17px; }
+  .dg-t { font-size: 16px; }
+  .dg-s { font-size: 15px; }
 }
 
 /* -------------------------------------------------------------- print --- */

@@ -155,7 +155,10 @@ test('homepage order, evidence and assets work without the shared script', t => 
   for (const img of d.querySelectorAll('.case img, .strip img, .pastime img')) assert.equal(img.getAttribute('loading'), 'lazy');
   assert.equal(d.querySelector('.m3d.live'), null, 'without the script the work section shows its pictures');
   assert.equal(d.querySelectorAll('.m3d .m3d-fallback img').length, 2, 'both models keep a fallback picture');
-  assert.ok(d.querySelector('.case .diagram'), 'the home server keeps its drawn diagram');
+  const network = d.querySelector('.case .diagram');
+  assert.ok(network, 'the NAS network keeps its drawn diagram');
+  assert.equal(network.querySelectorAll('.dg-tunnel').length, 2, 'one tunnel line for each ISP');
+  assert.doesNotMatch(d.getElementById('projects').textContent, /Ubuntu/, 'the Ubuntu machine has left the work');
 
   // The plays (Barça and basketball in Beyond the work, the AI crew in
   // Selected work): without the script each shows its finished drawing
@@ -528,11 +531,13 @@ test('the AI crew walks its gates, confirms a bug two of three, ships and starts
 test('research write-ups are fully readable and the reading map follows them', t => {
   const { dom, d, observerFor } = setup('blog.html');
   t.after(() => dom.window.close());
-  for (const id of ['aqm-research', 'home-server', 'home-nas']) {
+  for (const id of ['aqm-research', 'home-nas']) {
     const post = d.getElementById(id);
     assert.ok(post, id);
     assert.equal(post.closest('[inert]'), null, `${id} is never collapsed away`);
   }
+  assert.equal(d.querySelectorAll('article.post').length, 2, 'two write-ups');
+  assert.equal(d.getElementById('home-server'), null, 'the Ubuntu write-up is retired');
   assert.equal(d.querySelector('.cover-toggle'), null);
   for (const a of d.querySelectorAll('.toc a[href^="#"]')) {
     assert.ok(d.getElementById(a.getAttribute('href').slice(1)), `${a.getAttribute('href')} exists`);

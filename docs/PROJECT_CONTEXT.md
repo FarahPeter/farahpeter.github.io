@@ -26,8 +26,8 @@ default branch publishes it live.
   polished, performant, accessible way: cozy and professional, with an
   identity drawn from his own work rather than a template.
 - **Content pillars:**
-  1. **Profile** (`index.html`) — hero, selected work (the AQM testbed, the NAS, the home server and the AI crew), experience and education (newest first), tools, honors, beyond the work (skiing, Formula 1, Barça, Lebanese basketball, travel), contact.
-  2. **Research** (`blog.html`) — three long-form technical write-ups, opening like the profile page.
+  1. **Profile** (`index.html`) — hero, selected work (the AQM testbed, the NAS, the NAS's hosting and network, and the AI crew), experience and education (newest first), tools, honors, beyond the work (skiing, Formula 1, Barça, Lebanese basketball, travel), contact.
+  2. **Research** (`blog.html`) — two long-form technical write-ups, opening like the profile page.
   3. **Queue simulator** (`FUN/AQMgame.html`) — seven AQM algorithms simulated live in the browser; the companion to the AQM research.
   4. **Homelab** (`server.html`) — Peter's self-hosted services (behind Cloudflare Zero Trust) with a live reachability check.
 
@@ -53,12 +53,11 @@ certifications, or dates that aren't here or already on the site.**
 - **Notable past experience:** Network Security Researcher (Polytechnique & Télécom SudParis — AQM research), SOC R&D Intern (Exeo), Cybersecurity & Network Engineer (Dar), Cyber Threat Intelligence Officer Intern (POTECH).
 - **AI:** works with AI through his own agentic setup for heavy projects, run in Claude Code: a Fable orchestrator (plans, owns security-critical code, leads review), Opus for hard tasks, bug hunts and review checks, Sonnet for routine tasks and all testing; six gates (intake, plan, build, QA, review, ship) recorded in a `STATUS.md` ledger; adversarial QA where a finding is confirmed only when two of three blind verifiers reproduce it; a lead reviewer with an absolute veto; merging stays his call. Shown on the home page since 5 December 2026. The bootstrap prompt behind it is his own and private: describe the setup, never publish the prompt.
 - **Contact / links:** peter@peterfarah.com · https://www.linkedin.com/in/peter-farah-i · https://github.com/FarahPeter
-- **Domains/services:** peterfarah.com (site) plus subdomains for self-hosted apps (e.g. `nas-grafana.`, `nas-vault.`, `nas-poker.`, `ssh.`, `grafana.`, `up.`, `access.peterfarah.com`).
+- **Home infrastructure (as of 11 December 2026):** the Synology NAS is the server. It is connected to two ISPs for redundancy and publishes seven applications through one Cloudflare Zero Trust tunnel: Treasury Vault (`nas-vaultprod.`), the telemetry collector (`hook.`), the Farmavet Services shop (`shop.farmavetservices.com`), 3ayle Award (`awards.`), Universal Clipboard (`clipboard.`), Clash Royale Stats (`clashroyal.`) and Fit Track (`pushup.peterfarah.com`). It also runs a GTA 6 YouTube Shorts generator with Gemini, built like the YouTube pipeline of the Ubuntu machine. That Ubuntu machine project was dropped from the site at Peter's request on the same day. `farmavetservices.com` itself is served by GitHub Pages, not the NAS.
 
-### The three blog write-ups (`blog.html`)
+### The two blog write-ups (`blog.html`)
 1. **`#aqm-research`** — Active Queue Management classification & analysis. Custom C testbed measuring bottleneck bitrates + UDP RTT traces; a two-stage Python classifier using Dynamic Time Warping (DTW) to identify AQM algorithms (CoDel, FQ-CoDel, Cake, PIE, RED, FIFO, FQ).
-2. **`#home-server`** — Home server (Ubuntu VM) running Python services, an automated YouTube pipeline, a custom Python FTP ingestion service, Prometheus + Grafana observability, and Cloudflare Zero Trust remote access.
-3. **`#home-nas`** — Synology DS925+ NAS (2×18 TB Exos, SHR-1, plus a 2 TB SSD in the M.2 slot underneath that holds the container deployments), snapshots, Docker apps via Container Manager, OpenWrt, and Cloudflare Zero Trust.
+2. **`#home-nas`** — Synology DS925+ NAS (2×18 TB Exos, SHR-1, plus a 2 TB SSD in the M.2 slot underneath that holds the container deployments), snapshots, backups and cold storage, two ISPs and OpenWrt, Docker apps via Container Manager, the seven published applications, the GTA 6 Shorts generator, and Cloudflare Zero Trust.
 
 ---
 
@@ -129,7 +128,7 @@ and the regression checks. Earlier audit recommendations on motion are supersede
 
 ## 6. The telemetry servers (`server.py`, `serverV2.py`, `serverV3.py`)
 
-Flask backend apps that sit in Peter's working copy but run on his **home server**, never
+Flask backend apps that sit in Peter's working copy but run on his **NAS**, never
 on GitHub Pages. All three are **kept on purpose** — do not delete them — and all three are
 **gitignored**, so they are local-only and never published to the public repo.
 
