@@ -57,7 +57,7 @@
         "@id": "https://peterfarah.com/blog.html#home-nas",
         "url": "https://peterfarah.com/blog.html#home-nas",
         "headline": "Enterprise-Grade Home Storage and Hosting: Synology DS925+",
-        "description": "A Synology DS925+ with two 18 TB drives in SHR-1 and Btrfs snapshots that hosts seven web apps and a GTA 6 Shorts generator behind one Cloudflare Zero Trust tunnel, on two ISPs.",
+        "description": "A Synology DS925+ with two 18 TB drives in SHR-1 and Btrfs snapshots that hosts seven web apps behind one Cloudflare Zero Trust tunnel, on two ISPs.",
         "image": "https://peterfarah.com/Files/images/Blog/NAS/NAS_main-1600.jpg",
         "author": { "@id": "https://peterfarah.com/#person" },
         "inLanguage": "en"
@@ -154,7 +154,6 @@
                 <li><a href="#nas-network">Network and two ISPs</a></li>
                 <li><a href="#nas-containers">Containers</a></li>
                 <li><a href="#nas-services">What it hosts</a></li>
-                <li><a href="#nas-shorts">GTA 6 Shorts</a></li>
                 <li><a href="#nas-zero-trust">Zero Trust access</a></li>
               </ol>
             </li>
@@ -308,7 +307,7 @@
           <article class="post" id="home-nas" aria-labelledby="nas-title">
             <header>
               <h2 class="post-title" id="nas-title">Enterprise-grade home storage and hosting on a Synology DS925+</h2>
-              <p class="post-stand">A Synology DS925+ with two 18 TB drives in SHR-1 and Btrfs snapshots that also hosts seven web apps and a GTA 6 Shorts generator, behind one Cloudflare Zero Trust tunnel and on two ISPs.</p>
+              <p class="post-stand">A Synology DS925+ with two 18 TB drives in SHR-1 and Btrfs snapshots that also hosts seven web apps, behind one Cloudflare Zero Trust tunnel and on two ISPs.</p>
               <figure class="post-cover tall print">
                 <picture>
                   <source type="image/webp" srcset="Files/images/Blog/NAS/NAS_main-900.webp 900w, Files/images/Blog/NAS/NAS_main-1600.webp 1600w" sizes="(max-width: 900px) calc(100vw - 60px), 780px">
@@ -319,7 +318,7 @@
             </header>
 
             <div class="prose">
-              <p>To support growing data requirements and ensure reliable backups for the home infrastructure, a dedicated Network Attached Storage (NAS) solution was implemented. The architecture centers around a <strong>Synology DS925+</strong>, populated with dual <strong>18 TB Seagate Exos</strong> enterprise-grade hard drives. It now hosts my services as well: seven web apps and a pipeline that makes YouTube Shorts, published through one Cloudflare tunnel and online over two ISPs.</p>
+              <p>To support growing data requirements and ensure reliable backups for the home infrastructure, a dedicated Network Attached Storage (NAS) solution was implemented. The architecture centers around a <strong>Synology DS925+</strong>, populated with dual <strong>18 TB Seagate Exos</strong> enterprise-grade hard drives. It now hosts my services as well: seven web apps, published through one Cloudflare tunnel and online over two ISPs.</p>
 
               <h3 id="nas-storage">Storage configuration and file system</h3>
               <p>The drives are configured using <strong>Synology Hybrid RAID (SHR1)</strong>, which is more flexible and easier to expand than traditional RAID 5. To protect against bit rot, the volumes use the <strong>Btrfs file system</strong>, which adds data scrubbing and snapshots.</p>
@@ -353,28 +352,6 @@
                 <li>The collector behind this site’s visit statistics, described on the <a href="privacy.html">privacy page</a>.</li>
               </ul>
               <p>The <a href="server.html">Homelab page</a> lists the first six, with a live check from your browser of whether each one answers.</p>
-
-              <h3 id="nas-shorts">GTA 6 Shorts generator</h3>
-              <p>The NAS also runs a pipeline that writes, produces and uploads YouTube Shorts about GTA 6, with no one at the keyboard.</p>
-              <h4>1. Script</h4>
-              <ul>
-                <li>The <strong>Google Gemini API</strong> writes each script.</li>
-                <li>Structured JSON output, so the title, description and script body parse reliably.</li>
-                <li>Automatic fallback to an older Gemini model when rate or quota limits are reached.</li>
-              </ul>
-              <h4>2. Media</h4>
-              <ul>
-                <li>Text-to-speech narration, with the audio normalised.</li>
-                <li>Programmatic video assembly in the vertical Shorts format, with narration and visuals in sync.</li>
-                <li>FFmpeg-based encoding and export.</li>
-              </ul>
-              <h4>3. Upload</h4>
-              <ul>
-                <li>OAuth-based upload through the <strong>YouTube Data API</strong>.</li>
-                <li>Title, description, tags and visibility set automatically.</li>
-                <li>Every upload’s success or failure logged.</li>
-              </ul>
-              <p>Python orchestrates the whole run, with retries and exception handling for API limits and transient failures.</p>
 
               <h3 id="nas-zero-trust">Centralized Zero Trust architecture</h3>
               <p>Instead of exposing services via port forwarding, a centralised <strong>Cloudflare Zero Trust Tunnel</strong> is deployed as a standalone Docker container. Rather than running a separate tunnel for each application, this single gateway routes all seven by mapping each public hostname to its container’s port on the NAS. This architecture drastically simplifies the deployment of new services while maintaining strict access control and isolating the internal network.</p>
