@@ -159,6 +159,7 @@ test('homepage order, evidence and assets work without the shared script', t => 
   assert.ok(network, 'the NAS network keeps its drawn diagram');
   assert.equal(network.querySelectorAll('.dg-tunnel').length, 2, 'one tunnel line for each ISP');
   assert.doesNotMatch(d.getElementById('projects').textContent, /Ubuntu/, 'the Ubuntu machine has left the work');
+  assert.doesNotMatch(read('index.html'), /GTA|Gemini|YouTube Shorts/, 'the Shorts generator is told on the Homelab page only');
 
   // The plays (Barça and basketball in Beyond the work, the AI crew in
   // Selected work): without the script each shows its finished drawing
@@ -538,6 +539,7 @@ test('research write-ups are fully readable and the reading map follows them', t
   }
   assert.equal(d.querySelectorAll('article.post').length, 2, 'two write-ups');
   assert.equal(d.getElementById('home-server'), null, 'the Ubuntu write-up is retired');
+  assert.doesNotMatch(read('blog.html'), /GTA|Gemini|YouTube Shorts/, 'the Shorts generator stays off Research');
   assert.equal(d.querySelector('.cover-toggle'), null);
   for (const a of d.querySelectorAll('.toc a[href^="#"]')) {
     assert.ok(d.getElementById(a.getAttribute('href').slice(1)), `${a.getAttribute('href')} exists`);
@@ -641,6 +643,7 @@ test('homelab probe runs once from the browser and reports plainly', async t => 
   await flush(10);
   const rows = d.querySelectorAll('.svc-row');
   assert.equal(calls.length, rows.length, 'one request per listed service');
+  assert.match(d.querySelector('.probe-note').textContent, /GTA 6 YouTube Shorts generator/, 'the Shorts generator is named here, with no row to check');
   for (const [, init] of calls) {
     assert.equal(init.method, 'HEAD');
     assert.equal(init.credentials, 'omit');
